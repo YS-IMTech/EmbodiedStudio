@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "deformable_kind": "volume",
+  "deformable_checks": [
+    {
+      "id": "floor",
+      "body": "/Scene/Pad",
+      "kind": "collision_minimum_z",
+      "plane_z_m": 0,
+      "tolerance_m": 0.001
+    },
+    {
+      "id": "quality",
+      "body": "/Scene/Pad",
+      "kind": "tet_ratio",
+      "minimum_ratio": 0.05,
+      "maximum_ratio": 5
+    },
+    {
+      "id": "settled",
+      "body": "/Scene/Pad",
+      "kind": "settled_positions",
+      "region": {
+        "min_m": [
+          -0.15,
+          -0.15,
+          -0.02
+        ],
+        "max_m": [
+          0.15,
+          0.15,
+          0.2
+        ]
+      },
+      "duration_s": 0.5,
+      "max_node_span_m": 0.001,
+      "max_centroid_span_m": 0.0005
+    }
+  ],
+  "joint_checks": [
+    {
+      "id": "pressed",
+      "joint": "/Scene/Press",
+      "phase": 2,
+      "target": -0.03,
+      "tolerance": 0.002,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    },
+    {
+      "id": "raised",
+      "joint": "/Scene/Press",
+      "phase": 4,
+      "target": 0.03,
+      "tolerance": 0.002,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    }
+  ],
+  "selection_checks": [
+    {
+      "id": "compressed",
+      "selection": "top",
+      "phase": 2,
+      "duration_s": 0.5,
+      "region": {
+        "min_m": [
+          -0.06,
+          -0.06,
+          0.1
+        ],
+        "max_m": [
+          0.06,
+          0.06,
+          0.147
+        ]
+      }
+    },
+    {
+      "id": "recovered",
+      "selection": "top",
+      "phase": 4,
+      "duration_s": 0.5,
+      "region": {
+        "min_m": [
+          -0.06,
+          -0.06,
+          0.15
+        ],
+        "max_m": [
+          0.06,
+          0.06,
+          0.154
+        ]
+      }
+    }
+  ],
+  "penetration_checks": [
+    {
+      "id": "pad_plate_intrusion",
+      "pair": "pad_plate",
+      "maximum_depth_m": 0.001
+    },
+    {
+      "id": "pad_ground_intrusion",
+      "pair": "pad_ground",
+      "maximum_depth_m": 0.001
+    }
+  ]
+}

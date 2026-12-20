@@ -1,0 +1,76 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.deformable_contact",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "sheet_deformable",
+    "capability": "clamp_release",
+    "mechanism": "finite_force_deformable_contact"
+  },
+  "requires": [
+    "recipe.jointed_rigid",
+    "recipe.surface_deformable_beta",
+    "interaction.clamp_release",
+    "recipe.fabric_quality"
+  ],
+  "name": "Finite-force rigid mechanisms interacting with persistent deformable nodes",
+  "applicability": [
+    "Use input-specific Blender jaws, supports and sheet geometry; example appearance is optional.",
+    "Observe a tree joint mechanism with one surface or volume family. This entry's examples are sheets; recipe.volume_compression is the volume-contact example.",
+    "Keep selected initial node identities throughout closing, holding and release; do not replace slipped nodes with new nodes."
+  ],
+  "construction": [
+    "Keep separate moving rigid bodies and a triangular sheet. Check jaw alignment, physical gap and the intended grasp strip against actual geometry.",
+    "Use finite-force drives and explicit world-consistent joint frames. No node attachments, invisible holding constraints or state writes.",
+    "Read construction_library/guides/physics/contact-authoring.md. Configure shared rigid bodies once with the joint graph and selected deformable family."
+  ],
+  "physics_guidance": [
+    "Read construction_library/guides/deformables/fabric-authoring.md. Bending is given as bending_rigidity_n_m. Material thickness is incorporated by PhysX; do not apply thickness cubed twice.",
+    "The optional render_surface keeps physical triangle topology and adds native-skinned visible thickness. Inspect actual native images and independent reset.",
+    "Example parameter values and numeric criteria are scoped to their fixture, not a fabric default.",
+    "Example SI parameters are not calibrated fabric or production spring-clip values.",
+    "Retest size, topology, contact offsets, friction, drive force and timestep when geometry changes. Keep support/collision geometry affecting the interaction.",
+    "Static settling (final 0.5 s node excursion at most 1 mm and node-centroid excursion at most 0.5 mm for these centimetre-scale examples) is a separate explicit check. It can need a 1920 Hz timestep and about 10 s of simulated time; retest new geometry.",
+    "Isaac Sim 5.1 GPU execution ignores sweep CCD requests, so these examples set enable_ccd: false. Native probes reject ignored CCD requests; verify discrete contacts at the selected timestep.",
+    "World-mounted articulation RootAPI belongs on its world fixed joint. The common adapter applies the largest connected-link solver iteration request at the articulation root and records effective USD settings."
+  ],
+  "checks": [
+    "studio_configure_contact authors explicit joints and deformable physics from the Blender build.",
+    "studio_probe_contact independently loads the candidate and records finite-force joint phases, all-node diagnostics, persistent-node regions and phase images.",
+    "studio_check_contact requires actual joint motion plus deformable checks plus selected-node behavior. Check hold and release separately, with unchanged requirements.",
+    "Review actual native images. Geometric node observations do not measure contact force or prove every arbitrary contact surface is penetration-free."
+  ],
+  "limitations": [
+    "No robot operation, material calibration, spring-clip task or formal general-construction qualification.",
+    "The adapter also accepts volume deformables; recipe.volume_compression is its volume-contact example, not this entry's sheet examples.",
+    "The 51-node example does not reach static settling, and a new scene can need several measured repairs; this is not a broad robustness claim.",
+    "The example material bends but is not calibrated fabric. Settling can need 1920 Hz; inspect runtime cost and requirements before reusing."
+  ],
+  "source_files": {
+    "contact_example.py": {
+      "path": "recipes/deformable_contact/contact_example.py"
+    },
+    "contact_example.json": {
+      "path": "recipes/deformable_contact/contact_example.json"
+    },
+    "contact_plan.json": {
+      "path": "recipes/deformable_contact/contact_plan.json"
+    },
+    "contact_checks.json": {
+      "path": "recipes/deformable_contact/contact_checks.json"
+    },
+    "contact_settled_example.py": {
+      "path": "recipes/deformable_contact/contact_settled_example.py"
+    },
+    "contact_settled_example.json": {
+      "path": "recipes/deformable_contact/contact_settled_example.json"
+    },
+    "contact_settled_plan.json": {
+      "path": "recipes/deformable_contact/contact_settled_plan.json"
+    },
+    "contact_settled_checks.json": {
+      "path": "recipes/deformable_contact/contact_settled_checks.json"
+    }
+  }
+}

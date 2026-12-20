@@ -1,0 +1,64 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "foundation.runtime_evidence",
+  "version": "0.0.0",
+  "kind": "implementation_evidence",
+  "matches": {
+    "stage": "before_modeling",
+    "runtime": "isaacsim_5_1"
+  },
+  "requires": [],
+  "name": "Installed runtime, native tools and known limits",
+  "runtime": {
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "0.54.3",
+    "torch": "2.7.0+cu128",
+    "numpy": "1.26.0"
+  },
+  "omni_physics_extension": "107.3.26",
+  "scope": "Common implementation coverage; not arbitrary variations or cross-products",
+  "agent_tools": [
+    "studio_check_actuated_liquid",
+    "studio_check_contact",
+    "studio_check_liquid",
+    "studio_check_mechanism",
+    "studio_check_motion",
+    "studio_check_rigid_interaction",
+    "studio_check_robot",
+    "studio_check_slender",
+    "studio_check_surface",
+    "studio_check_volume",
+    "studio_configure_actuated_liquid",
+    "studio_configure_contact",
+    "studio_configure_liquid",
+    "studio_configure_mechanism",
+    "studio_configure_physics",
+    "studio_configure_planar",
+    "studio_configure_slender",
+    "studio_configure_surface",
+    "studio_configure_volume",
+    "studio_inspect_collisions",
+    "studio_preview_native",
+    "studio_probe_actuated_liquid",
+    "studio_probe_contact",
+    "studio_probe_liquid",
+    "studio_probe_mechanism",
+    "studio_probe_physics",
+    "studio_probe_reset",
+    "studio_probe_robot",
+    "studio_probe_slender",
+    "studio_probe_surface",
+    "studio_probe_volume",
+    "studio_verify_task_rules"
+  ],
+  "limits": [
+    "Native deformable Beta coefficients and particle materials are scoped starting configurations, not calibrated universal materials.",
+    "Robot planning snapshots and node-penetration checks reject SDF and other uncooked collider representations explicitly; use convex decomposition or child convex hulls there. Physics configuration accepts SDF for dynamic concave meshes."
+  ],
+  "use": [
+    "Runtime versions are observed evidence, not permission to change the installed simulator.",
+    "A failed negative control or an unrelated failed threshold does not erase successful measurements; retain both scopes.",
+    "Every object requires input-specific geometry, materials, joints and required-function checks.",
+    "No same-name object record is necessary. Use object/part knowledge and actual structural/behavioral compatibility."
+  ]
+}

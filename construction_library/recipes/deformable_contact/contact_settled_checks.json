@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "deformable_kind": "surface",
+  "deformable_checks": [
+    {
+      "id": "floor",
+      "body": "/Scene/SM_Sheet/SM_Sheet_Mesh",
+      "kind": "minimum_z",
+      "plane_z_m": 0,
+      "tolerance_m": 0.001
+    },
+    {
+      "id": "flexible_deformation",
+      "body": "/Scene/SM_Sheet/SM_Sheet_Mesh",
+      "kind": "shape_change",
+      "minimum_rms_m": 0.005,
+      "maximum_rms_m": 0.2
+    },
+    {
+      "id": "final_settling",
+      "body": "/Scene/SM_Sheet/SM_Sheet_Mesh",
+      "kind": "settled_positions",
+      "region": {
+        "min_m": [
+          -0.3,
+          -0.3,
+          -0.001
+        ],
+        "max_m": [
+          0.3,
+          0.3,
+          0.06
+        ]
+      },
+      "duration_s": 0.5,
+      "max_node_span_m": 0.001,
+      "max_centroid_span_m": 0.0005
+    }
+  ],
+  "joint_checks": [
+    {
+      "id": "left1",
+      "joint": "/Scene/Joints/Left",
+      "phase": 1,
+      "target": 0.0009,
+      "tolerance": 0.0007,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    },
+    {
+      "id": "right1",
+      "joint": "/Scene/Joints/Right",
+      "phase": 1,
+      "target": -0.0009,
+      "tolerance": 0.0007,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    },
+    {
+      "id": "left3",
+      "joint": "/Scene/Joints/Left",
+      "phase": 3,
+      "target": -0.024,
+      "tolerance": 0.001,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    },
+    {
+      "id": "right3",
+      "joint": "/Scene/Joints/Right",
+      "phase": 3,
+      "target": 0.024,
+      "tolerance": 0.001,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    }
+  ],
+  "selection_checks": [
+    {
+      "id": "hold",
+      "selection": "grip_strip",
+      "phase": 1,
+      "region": {
+        "min_m": [
+          -0.02,
+          -0.12,
+          0.25
+        ],
+        "max_m": [
+          0.02,
+          0.12,
+          0.36
+        ]
+      },
+      "duration_s": 0.5
+    },
+    {
+      "id": "release",
+      "selection": "grip_strip",
+      "phase": 3,
+      "region": {
+        "min_m": [
+          -0.3,
+          -0.3,
+          -0.001
+        ],
+        "max_m": [
+          0.3,
+          0.3,
+          0.06
+        ]
+      },
+      "duration_s": 0.5
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 0.5,
+      "targets": {
+        "/Scene/Left": 0.006,
+        "/Scene/Right": -0.006
+      }
+    },
+    {
+      "duration_s": 0.5,
+      "targets": {
+        "/Scene/Lower": 0.38
+      }
+    },
+    {
+      "duration_s": 1.5,
+      "targets": {}
+    },
+    {
+      "duration_s": 0.3,
+      "targets": {
+        "/Scene/Left": 0,
+        "/Scene/Right": 0
+      }
+    },
+    {
+      "duration_s": 4,
+      "targets": {}
+    }
+  ],
+  "node_selections": {
+    "center": {
+      "body": "/Scene/SM_Cord",
+      "initial_region": {
+        "min_m": [
+          -0.02,
+          -0.015,
+          0.315
+        ],
+        "max_m": [
+          0.02,
+          0.015,
+          0.34
+        ]
+      },
+      "node_source": "collision"
+    },
+    "end": {
+      "body": "/Scene/SM_Cord",
+      "initial_region": {
+        "min_m": [
+          -0.02,
+          0.11,
+          0.315
+        ],
+        "max_m": [
+          0.02,
+          0.145,
+          0.34
+        ]
+      },
+      "node_source": "collision"
+    }
+  },
+  "penetration_pairs": {
+    "left": {
+      "body": "/Scene/SM_Cord",
+      "collider": "/Scene/SM_LeftJaw/LeftJawMesh"
+    },
+    "right": {
+      "body": "/Scene/SM_Cord",
+      "collider": "/Scene/SM_RightJaw/RightJawMesh"
+    },
+    "ground": {
+      "body": "/Scene/SM_Cord",
+      "collider": "/Scene/SM_Ground/GroundMesh"
+    }
+  }
+}

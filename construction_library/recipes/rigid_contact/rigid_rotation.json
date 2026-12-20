@@ -1,0 +1,27 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.rigid_rotation",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "name": "Separate rigid translation and rotation measurements",
+  "matches": {
+    "physical_type": "rigid",
+    "capability": "slide_roll",
+    "mechanism": "native_orientation_travel"
+  },
+  "requires": [
+    "recipe.rigid_openings",
+    "object.rolling_body"
+  ],
+  "construction": [
+    "Use explicit displacement and rotation checks on passive native trajectories; rotation requires recorded WXYZ convention.",
+    "Rotation is accumulated from consecutive shortest quaternion arcs. Quaternion sign changes do not create motion.",
+    "Combine rotation with physical support/contact and trajectory checks. These two kinematic measurements alone do not prove no-slip rolling.",
+    "Use a timestep fine enough to avoid undersampling rotation; this is not a continuous path or friction calibration."
+  ],
+  "implementation_files": [
+    "src/embodied_studio/authoring/checks/workers/physics/physics_probe.py",
+    "src/embodied_studio/authoring/checks/physics/motion_checks.py"
+  ],
+  "qualification": "Measurement primitives do not prove physical actuation, support or legal task history."
+}

@@ -1,0 +1,60 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.volume_deformable_beta",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "volume_deformable",
+    "mechanism": "passive_volume"
+  },
+  "requires": [
+    "physics.volume_deformable",
+    "interaction.deform_manipulate",
+    "interaction.support_load",
+    "content.construction_recipes"
+  ],
+  "name": "Input-specific closed Blender solids with explicit experimental volume physics",
+  "applicability": [
+    "Author a closed oriented triangle mesh in Blender with input-specific main shape, material and texture. The block example is optional.",
+    "Choose tetrahedral resolution and explicit material/mass/contact parameters for the particular scale and load, not by object name."
+  ],
+  "construction": [
+    "Keep visible mesh below its own Xform, apply scale, preserve actual cavities and boundaries. Reject open/nonmanifold meshes.",
+    "Reserve Simulation and Collision children for native cooking; they represent different geometry and must be observed separately."
+  ],
+  "physics_guidance": [
+    "Read construction_library/guides/deformables/volume-authoring.md. Parameters are exploratory, not calibrated foam/rubber.",
+    "The pinned 107.3 Beta generates and simulates volume tetrahedra. They can invert locally under concentrated load and keep vibrating under a plate.",
+    "Increasing damping may not improve this behavior. Do not hide failed dynamics by weakening criteria.",
+    "Optional collision_mesh selects native collision/cooking remeshing. Declare remeshing_resolution, target_triangle_count and force_conforming explicitly; 0 chooses the pinned native automatic value. Both simulation and collision topology can change: record actual nodes/tets and recheck the resulting geometry. See construction_library/guides/deformables/volume-authoring.md. It can reduce local excursion; it is not a universal cure.",
+    "Isaac Sim 5.1 GPU execution ignores sweep CCD requests, so these examples set enable_ccd: false. Native probes reject ignored CCD requests; verify discrete contacts at the selected timestep."
+  ],
+  "checks": [
+    "studio_configure_volume: explicit physics JSON and native cooked meshes.",
+    "studio_probe_volume: independent load, initial/final images, every-step simulation-node deformation and speed, collision bounds, signed tetrahedral volume relative to native rest shape.",
+    "studio_check_volume: collision_minimum_z, tet_ratio, shape_change, settled_centroid, settled_positions, bounds_region. Any collapsed/inverted element fails even without an author criterion.",
+    "Review actual native views and run changed geometry and combinations again.",
+    "Explicit settled_positions uses the final 0.5 s node excursion and geometric node-centroid excursion, verified from native arrays and per-step samples. The centimetre-scale passive examples allow 1 mm / 0.5 mm; velocity diagnostics, contact, mesh quality and required interactions remain separate."
+  ],
+  "limitations": [
+    "Experimental route.",
+    "No tearing, plasticity, attachments, robot grasping or combined cloth/volume acceptance.",
+    "Closedness/orientation checks do not prove absence of all geometric self intersections.",
+    "No autonomous general-suite acceptance or quantified library benefit.",
+    "A displacement-based static check is not material calibration, general qualification, or acceptance of clamping/folding/robot interaction. A later displacement-based pass does not overturn a failure under a velocity criterion.",
+    "A 0.03 m/s settled_centroid speed limit may not be met even at 1920 Hz; check the minimum tet ratio against the proposed range.",
+    "Disabling speculative CCD alone may not fix local vibration.",
+    "A coarser tet mesh can avoid inversion yet still vibrate locally; confirm with repeated finite-difference positions."
+  ],
+  "source_files": {
+    "volume_example.py": {
+      "path": "recipes/volume_deformable/volume_example.py"
+    },
+    "volume_example.yml": {
+      "path": "recipes/volume_deformable/volume_example.yml"
+    },
+    "volume_remeshed_example.yml": {
+      "path": "recipes/volume_deformable/volume_remeshed_example.yml"
+    }
+  }
+}

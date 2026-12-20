@@ -1,0 +1,50 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.robot_approach",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "rigid",
+    "mechanism": "robot_collision_reach"
+  },
+  "requires": [
+    "physics.rigid",
+    "interaction.grasp_release"
+  ],
+  "name": "Native collider consistency and measured ARX approach",
+  "applicability": [
+    "Arrange input-specific Blender scenes for the preset ARX X5. Static mesh and native cooked convex geometry supported.",
+    "Approach targets are actual world flange poses. This method does not grasp objects or replace task interaction checks."
+  ],
+  "construction": [
+    "Read construction_library/guides/robots/planning-collisions.md and construction_library/guides/robots/robot-authoring.md. Keep real openings and separately moving bodies; triangulate nonconvex polygons in Blender.",
+    "Use studio_inspect_collisions with actual base pose and planner frame bias. Inspect returned object issues; never replace unsupported geometry with a flat table.",
+    "Use studio_probe_robot with explicit base, all initial joints, world targets, timestep and per-motion limits. CuRobo uses the configured scene and native body poses.",
+    "Use studio_check_robot on actual observations. Correct collision geometry, placement or approach when measurements fail, then recheck.",
+    "Planning events retain bounded solver diagnostics. A missing candidate does not identify its cause. Inspect measured motion and contact as well as planner status."
+  ],
+  "physics_guidance": [
+    "Use the preset robot asset and controllers; robot dimensions and planner spheres come from retained configuration.",
+    "A static snapshot is refreshed before every segment; no object or joint states are rewritten after reset.",
+    "Measure final position/orientation and per-step net link forces, including initial settling. Failure to plan is not a reach."
+  ],
+  "checks": [
+    "Compare native scene queries with planner overlap in each new scene.",
+    "Explicit check limits in the example are not task protocol."
+  ],
+  "limitations": [
+    "One ARX only; gripper opening remains held. No grasp/contact permission or physical manipulation result.",
+    "Nonrigid shapes, SDF and unsupported primitive colliders stop the tool; do not infer cloth/liquid planning support.",
+    "Native net force can cancel opposing contacts; this is not a complete penetration certificate.",
+    "Each planned segment uses a static snapshot and the preset's robot sphere model; moving obstacles and sphere fidelity need more checks.",
+    "The example plan uses a raised world-fixed base without modeled mounting support; it shows reach only."
+  ],
+  "source_files": {
+    "robot_approach_plan.json": {
+      "path": "recipes/robot_approach/robot_approach_plan.json"
+    },
+    "robot_approach_checks.json": {
+      "path": "recipes/robot_approach/robot_approach_checks.json"
+    }
+  }
+}

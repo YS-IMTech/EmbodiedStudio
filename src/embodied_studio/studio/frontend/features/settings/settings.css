@@ -1,0 +1,78 @@
+.environment-summary { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:14px 18px; border:1px solid var(--line); background:#fafafa; margin-bottom:28px; border-radius:4px; }
+.environment-summary:empty { display:none; }
+.environment-summary strong { display:block; font-size:12px; font-weight:500; }
+.environment-summary span { display:block; font-size:11px; color:#888; margin-top:3px; }
+.environment-summary button { flex-shrink:0; }
+#environment-dialog { width:700px; right:max(24px,calc((100vw - 700px)/2)); padding:30px 36px; }
+.environment-steps { display:flex; gap:22px; border-bottom:1px solid var(--line); margin-top:26px; }
+.environment-steps button { border:0; border-bottom:2px solid transparent; border-radius:0; padding:0 0 12px; color:#999; background:none; }
+.environment-steps button[aria-current=step] { color:#171717; border-bottom-color:#171717; }
+.environment-pane { padding-top:22px; }
+.environment-lead { font-size:12px; }
+.environment-host { padding:17px 20px; background:#f7f7f7; border:1px solid var(--line); margin:20px 0; display:grid; grid-template-columns:1fr auto; gap:4px 20px; }
+.environment-host span { font-size:10px; color:#888; grid-column:1/-1; }
+.environment-host strong { font-size:17px; font-weight:500; }
+.environment-host small { color:#888; }
+.environment-pane input[readonly] { background:#fafafa; color:#777; font-size:11px; }
+.environment-pane details { margin:18px 0; }
+.environment-pane>a { display:inline-block; font-size:11px; margin-top:15px; }
+.environment-path { display:flex; flex-direction:column; gap:3px; font-size:11px; }
+.environment-path span { color:#888; }
+.environment-path code { overflow-wrap:anywhere; color:#444; }
+.environment-service { padding-bottom:20px; border-bottom:1px solid var(--line); }
+.environment-service h3 { margin:12px 0 6px; font-size:15px; }
+.environment-service label { margin-top:10px; }
+.environment-footer { display:flex; gap:12px; justify-content:flex-end; border-top:1px solid var(--line); padding-top:20px; margin-top:24px; }
+.environment-footnote { margin:12px 0 0; text-align:right; }
+.environment-review { display:flex; flex-direction:column; gap:7px; font-size:11px; padding:15px 18px; background:#fafafa; border:1px solid var(--line); margin:18px 0; overflow-wrap:anywhere; }
+.environment-checks { margin-top:18px; }
+.environment-check { display:grid; grid-template-columns:20px 1fr auto; gap:5px 10px; padding:11px 0; border-bottom:1px solid var(--line); font-size:12px; }
+.environment-check strong { font-weight:500; }
+.environment-check>span:last-of-type { color:#888; font-size:11px; }
+.environment-check details { grid-column:2/-1; border:0; padding:0; margin:0; }
+.environment-check details p { font-size:11px; overflow-wrap:anywhere; margin:8px 0 0; }
+.account-context { display:flex; justify-content:space-between; align-items:center; gap:20px; font-size:11px; color:#888; margin:0; padding:0 27px 14px; }
+.evaluation-environment { margin-top:16px; display:block; }
+/* Account controls and role-specific model cards. */
+.accounts-top{font-size:11px;border-radius:5px;padding:7px 12px}
+#connections-dialog{inset:0;margin:auto;width:540px;height:fit-content;max-height:calc(100vh - 60px);padding:0;border-radius:10px;box-shadow:0 28px 90px #0002}
+#connections-dialog::backdrop{background:#2223;backdrop-filter:blur(3px)}
+#connections-dialog .dialog-heading{padding:26px 27px 18px}
+#connections-dialog .dialog-heading h2{font-size:30px}
+.account-intro{padding:0 27px 18px;font-size:11px;margin:0;color:#888}
+.account-list{padding:0 27px}
+.account-list>p{padding:14px 0}
+.account-row{display:flex;align-items:flex-start;gap:13px;padding:21px 0;border-top:1px solid var(--line)}
+.account-avatar{width:38px;height:38px;display:grid;place-items:center;flex-shrink:0;border:1px solid var(--line);border-radius:7px;background:#fafafa;font:20px Georgia,serif}
+.account-body{flex:1;min-width:0}
+.account-heading{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.account-heading h3{margin:0;font-size:12px;font-weight:600}
+.account-state{font-size:9px;background:#f3f3f3;border-radius:20px;padding:3px 7px;color:#777;white-space:nowrap}
+.account-provider,.account-source{font-size:10px;color:#999;margin:5px 0 0}
+.account-email{font-size:10px;margin:5px 0 0;overflow-wrap:anywhere}
+.account-action{font-size:10px;padding:6px 9px;white-space:nowrap}
+.account-footer{display:flex;flex-wrap:wrap;gap:8px;padding:17px 27px;border-top:1px solid var(--line);background:#fafafa}
+.account-footer button{flex:1 1 calc(50% - 4px);font-size:11px;white-space:nowrap}
+.account-footer .account-import{flex-basis:100%}
+.account-create,.account-login{padding:0 27px 27px}
+.account-create label{margin-top:0}
+.account-error{font-size:11px;overflow-wrap:anywhere;padding:0 27px}
+.account-row .account-error{padding:0}
+.account-login h3{margin:4px 0 14px}
+.login-code{font:25px ui-monospace,SFMono-Regular,monospace;letter-spacing:3px;border:1px solid var(--line);background:#fafafa;padding:16px;text-align:center;margin:18px 0 12px;border-radius:6px;user-select:all}
+.account-signin-link{display:block;background:#171717;color:white;border-radius:5px;padding:12px;text-align:center;margin-top:19px;font-size:12px;text-decoration:none}
+.account-login-status{font-size:11px;margin:15px 0}
+.account-login>button{font-size:10px}
+.policy-service-status .account-error,.policy-service-fields .account-error,.task-robot-summary .account-error{padding:0}
+.policy-service-add{border-top:1px solid var(--line);padding-top:18px}
+.policy-service-fields{padding:12px 0}
+.policy-service-fields label{margin:13px 0 7px}
+
+.account-row-actions{display:flex;flex-wrap:wrap;gap:6px}
+.account-rename{width:100%;min-width:0}
+.account-rename label{display:grid;gap:6px;font-size:13px}
+.account-rename input{width:100%;box-sizing:border-box}
+.account-rename .dialog-actions{margin-top:10px}
+.account-rename .account-error:empty{display:none}
+.account-body,.account-heading h3{min-width:0;overflow-wrap:anywhere}
+@media(max-width:560px){.account-row{flex-wrap:wrap}.account-row-actions{margin-left:auto}.account-footer button{flex-basis:100%}}

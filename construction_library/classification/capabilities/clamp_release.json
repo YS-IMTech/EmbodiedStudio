@@ -1,0 +1,50 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "interaction.clamp_release",
+  "version": "0.0.0",
+  "kind": "interaction_capability",
+  "matches": {
+    "capability": "clamp_release"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Mechanisms such as spring jaws; distinct from robot assisted grasping.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "composition_rules": [
+    "Capabilities describe required physical behavior involving objects, parts and sometimes robots. They are not policy skills or check-passed badges.",
+    "Multiple individually supported entries do not establish their coupled behavior.",
+    "Scene appearance, native functionality, and task/robot-dependent qualification have separate coverage records.",
+    "Liquid absorption, wet-cloth mechanics, arbitrary slicing and state-transition logic are not silently included in base cloth/fluid entries."
+  ],
+  "selection": "Choose one or more capabilities from required interactions, not object-name rules.",
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.rigid_payload_contact",
+    "recipe.deformable_contact",
+    "foundation.runtime_evidence"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "general_implementation": {
+    "scope": "Clamp and release",
+    "common_cases": [
+      "rigid target",
+      "sheet target",
+      "applicable slender target"
+    ],
+    "obligations": [
+      "Finite-force closing, contact retention, pressure opening and release"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/articulation/mechanism.py",
+      "src/embodied_studio/simulation/physics/articulation/contact.py",
+      "src/embodied_studio/authoring/checks/physics/contact_checks.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.spring_clamp",
+    "object.sheet"
+  ]
+}

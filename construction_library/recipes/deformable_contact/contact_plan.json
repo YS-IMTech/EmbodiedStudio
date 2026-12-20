@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 0.05,
+      "targets": {
+        "/Scene/Joints/Left": 0.0009,
+        "/Scene/Joints/Right": -0.0009
+      }
+    },
+    {
+      "duration_s": 2.45,
+      "targets": {}
+    },
+    {
+      "duration_s": 0.1,
+      "targets": {
+        "/Scene/Joints/Left": -0.024,
+        "/Scene/Joints/Right": 0.024
+      }
+    },
+    {
+      "duration_s": 2.4,
+      "targets": {}
+    }
+  ],
+  "node_selections": {
+    "grip_strip": {
+      "body": "/Scene/SM_Sheet/SM_Sheet_Mesh",
+      "initial_region": {
+        "min_m": [
+          -0.002,
+          -0.08,
+          0.305
+        ],
+        "max_m": [
+          0.002,
+          0.08,
+          0.335
+        ]
+      }
+    }
+  }
+}

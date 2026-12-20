@@ -1,0 +1,188 @@
+{
+  "schema_version": 1,
+  "adapter": "jointed_rigid",
+  "experimental": true,
+  "materials": {
+    "solid": {
+      "static_friction": 0.4,
+      "dynamic_friction": 0.3,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "solid": {
+      "approximation": "convexHull",
+      "material": "solid",
+      "contact_offset_m": 0.0005,
+      "rest_offset_m": 0,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/Mount": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/Tray": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/Pin": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/Socket": {
+      "mass_kg": 0.1,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/Socket/SocketYMinus/SocketYMinusMesh": "solid",
+    "/Scene/Socket/SocketZPlus/SocketZPlusMesh": "solid",
+    "/Scene/Socket/SocketYPlus/SocketYPlusMesh": "solid",
+    "/Scene/Socket/SocketZMinus/SocketZMinusMesh": "solid",
+    "/Scene/Mount/MountMesh": "solid",
+    "/Scene/Pin/PinMesh": "solid",
+    "/Scene/Tray/TrayMesh": "solid",
+    "/Scene/Bearing/BearingYMinus/BearingYMinusMesh": "solid",
+    "/Scene/Bearing/BearingYPlus/BearingYPlusMesh": "solid",
+    "/Scene/Bearing/BearingZMinus/BearingZMinusMesh": "solid",
+    "/Scene/Bearing/BearingZPlus/BearingZPlusMesh": "solid",
+    "/Scene/Ground/GroundMesh": "solid",
+    "/Scene/BearingFootMinus1/BearingFootMinus1Mesh": "solid",
+    "/Scene/BearingFoot1/BearingFoot1Mesh": "solid",
+    "/Scene/GuideBack/GuideBackYMinus/GuideBackYMinusMesh": "solid",
+    "/Scene/GuideBack/GuideBackYPlus/GuideBackYPlusMesh": "solid",
+    "/Scene/GuideBack/GuideBackZMinus/GuideBackZMinusMesh": "solid",
+    "/Scene/GuideBack/GuideBackZPlus/GuideBackZPlusMesh": "solid",
+    "/Scene/GuideFront/GuideFrontYMinus/GuideFrontYMinusMesh": "solid",
+    "/Scene/GuideFront/GuideFrontYPlus/GuideFrontYPlusMesh": "solid",
+    "/Scene/GuideFront/GuideFrontZMinus/GuideFrontZMinusMesh": "solid",
+    "/Scene/GuideFront/GuideFrontZPlus/GuideFrontZPlusMesh": "solid"
+  },
+  "articulations": {
+    "/Scene/Mount": {
+      "self_collision": false
+    }
+  },
+  "joints": {
+    "/Scene/Fixed": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/Mount",
+      "position0_m": [
+        -0.18,
+        0.07,
+        0.06
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/Insert": {
+      "kind": "prismatic",
+      "body0": "/Scene/Mount",
+      "body1": "/Scene/Pin",
+      "position0_m": [
+        0.06499999999999999,
+        -0.07,
+        0.020000000000000004
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        0,
+        0.12
+      ],
+      "drive": {
+        "stiffness": 4000,
+        "damping": 60,
+        "max_effort": 30,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Lower": {
+      "kind": "prismatic",
+      "body0": "/Scene/Mount",
+      "body1": "/Scene/Tray",
+      "position0_m": [
+        0.195,
+        -0.07,
+        -0.0215
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "Z",
+      "limits": [
+        -0.034,
+        0
+      ],
+      "drive": {
+        "stiffness": 4000,
+        "damping": 60,
+        "max_effort": 30,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    }
+  }
+}

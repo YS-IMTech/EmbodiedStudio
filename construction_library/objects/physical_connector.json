@@ -1,0 +1,44 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.physical_connector",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "physical_connector",
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.rigid",
+    "recipe.pin_connection"
+  ],
+  "example_names": [
+    "pins",
+    "hooks",
+    "latches",
+    "plugs"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "mating parts",
+    "engagement feature",
+    "release path",
+    "optional specified physical constraint"
+  ],
+  "before_modeling": [
+    "Keep true passage, engagement surfaces and clearance in the collision geometry.",
+    "Use geometric interlock when the task demands it. A fixed/spherical joint is appropriate only for an explicitly modeled connector with supported creation/release semantics.",
+    "The tree-joint adapter does not implement runtime breakable joints. Treat that route as a code gap rather than fake release or a hidden grasp attachment."
+  ],
+  "interactions": [
+    "connect_separate",
+    "insert_thread"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "mating frames",
+    "engagement depth",
+    "release direction",
+    "constraint state when physically specified"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

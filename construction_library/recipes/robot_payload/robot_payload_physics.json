@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "solid": {
+      "static_friction": 0.8,
+      "dynamic_friction": 0.7,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "solid": {
+      "approximation": "convexHull",
+      "material": "solid",
+      "contact_offset_m": 0.0008,
+      "rest_offset_m": 0.0002,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/SM_Payload": {
+      "mass_kg": 0.08,
+      "position_iterations": 32,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/SM_Ground/GroundMesh": "solid",
+    "/Scene/SM_Table/TableMesh": "solid",
+    "/Scene/SM_RobotMount/RobotMountMesh": "solid",
+    "/Scene/SM_Payload/PayloadMesh": "solid"
+  }
+}

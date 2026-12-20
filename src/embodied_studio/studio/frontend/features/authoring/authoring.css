@@ -1,0 +1,52 @@
+#scene-composer { margin-top:24px; }
+#intake-details { margin:0 0 24px; padding:0; border:0; }
+#intake-details>summary { margin-bottom:16px; }
+.intake-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:35px; }
+.decision-panel{border:1px solid #bbb;border-left:3px solid #222;background:#fafaf8;padding:20px;margin:15px 0 25px}
+.decision-panel h2{font-size:14px}
+.decision-panel p{font-size:12px}
+.decision-panel button{margin:8px 8px 8px 0}
+.decision-panel p:last-child{font-size:10px;margin:10px 0 0}
+.build-layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start}
+.build-work,.build-controls{min-width:0}
+.build-controls{display:grid;gap:16px}
+.refinement-card{border:1px solid var(--line);border-radius:7px;margin:0;padding:16px 19px}
+.refinement-card summary{color:#222}
+.refinement-card p{font-size:10px;color:#999}
+.build-work .intake-grid{grid-template-columns:1fr}
+.build-work .viewport{aspect-ratio:4/3}
+.build-work #intake-details{border:1px solid var(--line);border-radius:7px;padding:16px 19px}
+.build-work #intake-details>summary{margin-bottom:0}
+.build-work #intake-details[open]>summary{margin-bottom:14px}
+
+.build-work .viewport { max-height: clamp(245px, 35vh, 440px); }
+.build-work .cameras { margin: 8px 0 12px; }
+.build-work #scene-composer { margin-top: 12px; }
+.build-work #intake-details:not([open]) { margin-bottom: 14px; border: 0; padding: 0; }
+#authoring-form { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 8px 16px; }
+#authoring-form > label:first-child, #scene-prompt { grid-column: 1 / -1; }
+#authoring-form > .resume-check, #authoring-form > button { margin: 0; }
+/* A model option carries its status after its name; a narrow card stacks the two fields so it stays readable. */
+.authoring-model-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; align-items: end; }
+.critic-toggle { display: flex; align-items: baseline; gap: 8px; }
+.critic-toggle strong, .critic-toggle small { display: block; }
+.critic-toggle strong { color: var(--ink,#222); font-weight: 500; }
+.critic-toggle small { margin-top: 2px; color: #666; }
+.build-controls .model-card, .build-controls .refinement-card { border: 0; border-radius: 0; background: transparent; padding: 0; }
+.build-controls { border-left: 1px solid var(--line); padding-left: 22px; }
+.build-controls > :not(:first-child) { border-top: 1px solid var(--line); padding-top: 16px; }
+.build-controls details { margin-top: 14px; }
+@media(max-width:1150px) { .build-layout { grid-template-columns: minmax(0,1fr) 265px; gap: 20px; } }
+@media(max-width:900px) {
+  .build-layout { grid-template-columns: 1fr; }
+  .build-layout .build-work { grid-row: 1; }
+  .build-layout .build-controls { grid-row: 2; grid-template-columns: 1fr; padding-left: 0; border-left: 0; }
+}
+@media(max-width:600px) { .refinement-card { margin-top: 15px; } }
+.review-passes { padding-inline-start: 0; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); gap: 6px 14px; list-style: none; }
+.review-passes li::before { content: "✓"; margin-inline-end: 8px; color: #217459; }
+.review-group { padding: 10px 14px; border-radius: 9px; background: #fff6e9; margin-block: 10px; }
+.review-group.blocked { background: #fdf0ef; }
+/* Only the group's own list: a list inside a Markdown item keeps the .markdown spacing. */
+.review-group > ul { margin-block: 4px; padding-inline-start: 21px; }
+.review-group li + li { margin-block-start: 8px; }

@@ -1,0 +1,48 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "interaction.connect_separate",
+  "version": "0.0.0",
+  "kind": "interaction_capability",
+  "matches": {
+    "capability": "connect_separate"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Participants and retained/releasable connection behavior; mixed-type couplings require their own support.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "composition_rules": [
+    "Capabilities describe required physical behavior involving objects, parts and sometimes robots. They are not policy skills or check-passed badges.",
+    "Multiple individually supported entries do not establish their coupled behavior.",
+    "Scene appearance, native functionality, and task/robot-dependent qualification have separate coverage records.",
+    "Liquid absorption, wet-cloth mechanics, arbitrary slicing and state-transition logic are not silently included in base cloth/fluid entries."
+  ],
+  "selection": "Choose one or more capabilities from required interactions, not object-name rules.",
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.pin_connection",
+    "foundation.runtime_evidence"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "coupling_rule": "Two separately available representations do not qualify their connection.",
+  "general_implementation": {
+    "scope": "Connection and separation",
+    "common_cases": [
+      "geometric interlocks",
+      "explicit physical connectors"
+    ],
+    "obligations": [
+      "Actual engagement/separation or physically specified constraint; no hidden grip glue"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/articulation/mechanism.py",
+      "src/embodied_studio/simulation/physics/rigid/rigid_interaction.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.flexible_strand",
+    "object.physical_connector"
+  ]
+}

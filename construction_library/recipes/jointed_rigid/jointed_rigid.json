@@ -1,0 +1,58 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.jointed_rigid",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "rigid",
+    "mechanism": "tree_articulation"
+  },
+  "requires": [
+    "physics.rigid",
+    "interaction.open_actuate",
+    "content.construction_recipes"
+  ],
+  "name": "Input-specific moving assemblies with explicit finite-force joint drives",
+  "applicability": [
+    "Fixed, revolute and prismatic joints arranged as trees. Separate Blender moving parts; free or world-mounted roots.",
+    "Use input-specific appearance, contact surfaces, anchors and dimensions. The demonstration blocks are optional, not a required shape.",
+    "A passive joint and a spring drive are different; explicitly specify axis, limits, force/torque gains and effort caps."
+  ],
+  "construction": [
+    "Build geometry/materials/layout in Blender. Apply scale and preserve required mechanical clearances.",
+    "Configure world-consistent local anchor frames. Do not rely on the engine snapping an invalid assembly into place.",
+    "Keep USD joint definitions outside body assemblies; unique joint leaf names enable unambiguous native observations."
+  ],
+  "physics_guidance": [
+    "Read construction_library/guides/physics/mechanism-authoring.md for the exact physics JSON and plan contracts. Angular inputs are radians and Nm/rad gains; the adapter converts to USD units.",
+    "Use finite force drives; parameters from the example are not calibrated springs.",
+    "Independent reload and sampled states establish the observed scope only. Retest altered geometry and contact combinations.",
+    "These examples set enable_ccd: false; verify discrete contacts at the selected timestep. Isaac Sim 5.1 GPU physics ignores sweep CCD requests, so native probes run a rigid scene that requests CCD on CPU PhysX.",
+    "World-mounted articulation RootAPI belongs on its world fixed joint. The common adapter applies the largest connected-link solver iteration request at the articulation root and records effective USD settings."
+  ],
+  "checks": [
+    "studio_configure_mechanism validates explicit configuration and authored assembly frames before physics.",
+    "studio_probe_mechanism executes retained finite-force drive targets and captures every joint state plus phase images without pose/state writes.",
+    "studio_check_mechanism evaluates sustained phase-end position/velocity criteria and identifies failing joint/time/state.",
+    "Inspect actual renders as well as measurements. A successful mechanism exercise does not prove robot operation or clamping."
+  ],
+  "limitations": [
+    "No closed-loop or breakable joints, surface attachments, robot commands, contact-force checks or combined deformable interactions.",
+    "Example check tolerances are diagnostic proposals, not benchmark rules.",
+    "No autonomous general-construction acceptance or library-benefit comparison is claimed."
+  ],
+  "source_files": {
+    "joint_example.py": {
+      "path": "recipes/jointed_rigid/joint_example.py"
+    },
+    "joint_example.yml": {
+      "path": "recipes/jointed_rigid/joint_example.yml"
+    },
+    "joint_plan.json": {
+      "path": "recipes/jointed_rigid/joint_plan.json"
+    },
+    "joint_checks.json": {
+      "path": "recipes/jointed_rigid/joint_checks.json"
+    }
+  }
+}

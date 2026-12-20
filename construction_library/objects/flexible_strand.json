@@ -1,0 +1,47 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.flexible_strand",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "flexible_strand",
+    "physical_type": "slender_flexible"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.slender_flexible",
+    "recipe.segmented_flexible"
+  ],
+  "example_names": [
+    "ropes",
+    "cords",
+    "cables",
+    "hoses"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "continuous path or segmented links",
+    "endpoints",
+    "optional physical connector"
+  ],
+  "before_modeling": [
+    "Segment length, radius, bend joints and contact gaps must fit the required opening and curvature.",
+    "A segmented chain approximates a flexible strand; declare limits on torsion, stretch and fine knot/contact behavior.",
+    "Choose a continuous compatible representation when the requested behavior exceeds the discrete method, with explicit route review when consequential.",
+    "An endpoint connector is a distinct component and cannot be assumed from a cable name."
+  ],
+  "interactions": [
+    "insert_thread",
+    "deform_manipulate",
+    "connect_separate",
+    "grasp_release"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "centerline/rest length",
+    "segment frames",
+    "endpoint roles",
+    "cross-section",
+    "bend range"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

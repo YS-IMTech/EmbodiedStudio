@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "solid": {
+      "static_friction": 0.5,
+      "dynamic_friction": 0.4,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "convex": {
+      "approximation": "convexHull",
+      "material": "solid",
+      "contact_offset_m": 0.001,
+      "rest_offset_m": 0,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/HingeBase": {
+      "mass_kg": 0.15,
+      "position_iterations": 16,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/SliderBase": {
+      "mass_kg": 0.15,
+      "position_iterations": 16,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/HingeLeaf": {
+      "mass_kg": 0.15,
+      "position_iterations": 16,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/SliderCarriage": {
+      "mass_kg": 0.15,
+      "position_iterations": 16,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/HingeBase/Mesh_001": "convex",
+    "/Scene/SliderBase/Mesh_003": "convex",
+    "/Scene/Ground/Mesh": "convex",
+    "/Scene/HingeLeaf/Mesh_002": "convex",
+    "/Scene/SliderCarriage/Mesh_004": "convex"
+  },
+  "adapter": "jointed_rigid",
+  "experimental": true,
+  "articulations": {
+    "/Scene/HingeBase": {
+      "self_collision": false
+    },
+    "/Scene/SliderBase": {
+      "self_collision": false
+    }
+  },
+  "joints": {
+    "/Scene/MountHinge": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/HingeBase",
+      "position0_m": [
+        -0.25,
+        0,
+        0.08
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/MountSlider": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/SliderBase",
+      "position0_m": [
+        0.2,
+        -0.1,
+        0.08
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/Hinge": {
+      "kind": "revolute",
+      "body0": "/Scene/HingeBase",
+      "body1": "/Scene/HingeLeaf",
+      "position0_m": [
+        0,
+        0,
+        0.1
+      ],
+      "position1_m": [
+        -0.13,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "Z",
+      "limits": [
+        -0.7,
+        0.7
+      ],
+      "drive": {
+        "stiffness": 5,
+        "damping": 0.1,
+        "max_effort": 2,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Slide": {
+      "kind": "prismatic",
+      "body0": "/Scene/SliderBase",
+      "body1": "/Scene/SliderCarriage",
+      "position0_m": [
+        0,
+        0,
+        0.105
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "Y",
+      "limits": [
+        -0.08,
+        0.08
+      ],
+      "drive": {
+        "stiffness": 100,
+        "damping": 4,
+        "max_effort": 10,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    }
+  }
+}

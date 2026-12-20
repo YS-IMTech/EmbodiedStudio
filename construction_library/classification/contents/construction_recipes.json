@@ -1,0 +1,46 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "content.construction_recipes",
+  "version": "0.0.0",
+  "kind": "content_group",
+  "matches": {
+    "content_group": "construction_recipes"
+  },
+  "requires": [],
+  "meaning": "Geometry/topology/parts/joints/attachments, preconditions, ordered construction steps, outputs and references to native tools.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "member_kinds": [
+    "construction_recipe"
+  ],
+  "member_entries": [
+    "recipe.actuated_liquid",
+    "recipe.continuous_volume_cord",
+    "recipe.deformable_contact",
+    "recipe.fabric_quality",
+    "recipe.jointed_rigid",
+    "recipe.pbd_liquid",
+    "recipe.pin_connection",
+    "recipe.rigid_openings",
+    "recipe.rigid_payload_contact",
+    "recipe.rigid_rotation",
+    "recipe.robot_approach",
+    "recipe.robot_payload",
+    "recipe.robot_soft_payload",
+    "recipe.segment_passage",
+    "recipe.segmented_flexible",
+    "recipe.sheet_fold_correspondence",
+    "recipe.surface_deformable_beta",
+    "recipe.volume_compression",
+    "recipe.volume_deformable_beta"
+  ],
+  "population": "Linked recipes with their individually stated scope; membership does not broaden it.",
+  "member_policy": "Links describe content; they do not automatically select, apply or execute it.",
+  "implementation_state": "Nineteen construction recipes; each states its own scope and limitations, which membership does not broaden.",
+  "related_entries": [],
+  "use": [
+    "Apply method structure knowledge before modeling; retain input-specific shape, material and layout.",
+    "Recipe example values and thresholds are not task defaults.",
+    "Required appearance, mechanisms, native execution and reload govern completion; no blanket millimetre or all-node-rest gate."
+  ]
+}

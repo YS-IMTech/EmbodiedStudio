@@ -1,0 +1,57 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.rigid_payload_contact",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "rigid",
+    "capability": "grasp_release",
+    "mechanism": "finite_force_payload_contact"
+  },
+  "requires": [
+    "recipe.jointed_rigid",
+    "interaction.grasp_release",
+    "interaction.support_load"
+  ],
+  "name": "Measured free rigid payload lift, hold and release",
+  "applicability": [
+    "Author input-specific Blender payload, supports and finite-force jaws. This fixture method is not a robot result.",
+    "Measure dynamic payload movement and two-sided contact together, then actual loss of contact and support after release."
+  ],
+  "construction": [
+    "Read construction_library/guides/physics/rigid-interactions.md. Configure separate bodies and explicit finite-force tree joints with studio_configure_mechanism.",
+    "Keep observed payload disconnected from all joints and articulations. Add rigid_observations with free_bodies and named body contact pairs to the phase plan.",
+    "Use studio_probe_mechanism and studio_check_rigid_interaction. Keep the requirements unchanged and preserve failed probes; repair geometry or drive configuration locally."
+  ],
+  "physics_guidance": [
+    "Reuse structural and observation methods, not example appearance. Recompute joint frames, scale, force limits, friction and timestep for the new scene.",
+    "Example SI parameters are not calibrated. No universal friction, grasp force or production controller is asserted.",
+    "Lift tracking under load needs a stiff vertical drive: the example uses 4000 N/m and 40 N*s/m, and 2000/20 does not meet its criteria.",
+    "These examples set enable_ccd: false; verify discrete contacts at the selected timestep. Isaac Sim 5.1 GPU physics ignores sweep CCD requests, so native probes run a rigid scene that requests CCD on CPU PhysX.",
+    "World-mounted articulation RootAPI belongs on its world fixed joint. The common adapter applies the largest connected-link solver iteration request at the articulation root and records effective USD settings."
+  ],
+  "checks": [
+    "Native full collision-vertex bounds verify held/released regions; origin displacement is separately measured.",
+    "Per-pair native normal force vectors are impulse/dt scaled. Verify each jaw separately; zero net vector can hide opposing contacts.",
+    "The example checks joint tracking, payload lift/held/released regions and both contact pairs during hold/release at 480 Hz over 5.2 s, with independent USD reload."
+  ],
+  "limitations": [
+    "Actuator example fixture, not robot grasp or general acceptance.",
+    "No complete penetration or attachment/load calibration certificate.",
+    "Body region criteria must match the requested geometry; a broad box is not proof of the intended interaction."
+  ],
+  "source_files": {
+    "rigid_payload_blender.py": {
+      "path": "recipes/rigid_contact/rigid_payload_blender.py"
+    },
+    "rigid_payload_physics.json": {
+      "path": "recipes/rigid_contact/rigid_payload_physics.json"
+    },
+    "rigid_payload_plan.json": {
+      "path": "recipes/rigid_contact/rigid_payload_plan.json"
+    },
+    "rigid_payload_checks.json": {
+      "path": "recipes/rigid_contact/rigid_payload_checks.json"
+    }
+  }
+}

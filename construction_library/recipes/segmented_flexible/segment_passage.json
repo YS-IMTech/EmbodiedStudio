@@ -1,0 +1,29 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.segment_passage",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "name": "Segment geometry passage through a physical opening",
+  "matches": {
+    "physical_type": "slender_flexible",
+    "capability": "insert_thread",
+    "mechanism": "persistent_vertex_passage"
+  },
+  "requires": [
+    "recipe.segmented_flexible",
+    "recipe.rigid_openings",
+    "object.flexible_strand"
+  ],
+  "construction": [
+    "Build a genuine aperture and appropriately resolved closed segments. Derive aperture frame and half extents from physical geometry.",
+    "Read construction_library/guides/deformables/slender-authoring.md. Use the passage check with retained segment vertices and the full native pose trajectory.",
+    "All vertices start upstream; count each persistent vertex once, reject crossings outside the opening, and require downstream retention.",
+    "Linear sampled crossings are not continuous collision detection. Verify the real opening and retain native views."
+  ],
+  "implementation_files": [
+    "src/embodied_studio/authoring/checks/workers/physics/slender_probe.py",
+    "src/embodied_studio/authoring/checks/physics/slender_checks.py",
+    "src/embodied_studio/simulation/measurements/node_passage.py"
+  ],
+  "qualification": "Measurement primitives do not prove physical actuation, support or legal task history."
+}

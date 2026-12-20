@@ -1,0 +1,215 @@
+{
+  "adapter": "deformable_contact_beta",
+  "bodies": {
+    "/Scene/Plate": {
+      "enable_ccd": false,
+      "mass_kg": 0.5,
+      "position_iterations": 32,
+      "velocity_iterations": 0
+    },
+    "/Scene/Mount": {
+      "mass_kg": 1,
+      "position_iterations": 32,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    },
+    "/Scene/Arm": {
+      "mass_kg": 0.3,
+      "position_iterations": 32,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    },
+    "/Scene/Guide": {
+      "mass_kg": 0.3,
+      "position_iterations": 32,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/Ground/GroundMesh": "default",
+    "/Scene/Plate/PlateMesh": "default",
+    "/Scene/Mount/MountMesh": "default",
+    "/Scene/Arm/ArmMesh": "default",
+    "/Scene/Guide/GuideMesh": "default"
+  },
+  "collision_profiles": {
+    "default": {
+      "approximation": "convexHull",
+      "contact_offset_m": 0.002,
+      "material": "contact",
+      "rest_offset_m": 0.001,
+      "sdf_resolution": null
+    }
+  },
+  "experimental": true,
+  "materials": {
+    "contact": {
+      "dynamic_friction": 0.5,
+      "friction_combine": "average",
+      "restitution": 0.0,
+      "restitution_combine": "average",
+      "static_friction": 0.6
+    }
+  },
+  "schema_version": 1,
+  "volume_bodies": {
+    "/Scene/Pad": {
+      "contact_offset_m": 0.002,
+      "collision_mesh": {
+        "remeshing_resolution": 0,
+        "target_triangle_count": 0,
+        "force_conforming": false
+      },
+      "hex_resolution": 12,
+      "linear_damping_per_s": 0,
+      "mass_kg": 0.3,
+      "material": "foam",
+      "mesh": "/Scene/Pad/PadMesh",
+      "position_iterations": 32,
+      "rest_offset_m": 0.001,
+      "self_collision": true,
+      "speculative_ccd": true
+    }
+  },
+  "volume_materials": {
+    "foam": {
+      "dynamic_friction": 0.5,
+      "elasticity_damping": 0,
+      "poissons_ratio": 0.3,
+      "youngs_modulus_pa": 50000
+    }
+  },
+  "deformable_kind": "volume",
+  "articulations": {
+    "/Scene/Mount": {
+      "self_collision": false
+    }
+  },
+  "joints": {
+    "/Scene/Fixed": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/Mount",
+      "position0_m": [
+        0,
+        0.2,
+        0.21
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/Press": {
+      "kind": "prismatic",
+      "body0": "/Scene/Mount",
+      "body1": "/Scene/Plate",
+      "position0_m": [
+        0,
+        -0.2,
+        -0.0275
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "Z",
+      "limits": [
+        -0.04,
+        0.04
+      ],
+      "drive": {
+        "stiffness": 40000,
+        "damping": 200,
+        "max_effort": 300,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/FixArm": {
+      "kind": "fixed",
+      "body0": "/Scene/Mount",
+      "body1": "/Scene/Arm",
+      "position0_m": [
+        0,
+        -0.1,
+        0.18
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/FixGuide": {
+      "kind": "fixed",
+      "body0": "/Scene/Mount",
+      "body1": "/Scene/Guide",
+      "position0_m": [
+        0,
+        -0.2,
+        0.1
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    }
+  }
+}

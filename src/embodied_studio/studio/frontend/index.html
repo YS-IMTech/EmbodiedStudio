@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Embodied Studio</title>
+<link rel="stylesheet" href="/styles/workspace.css">
+<link rel="stylesheet" href="/features/settings/settings.css">
+<link rel="stylesheet" href="/features/settings/models.css">
+<link rel="stylesheet" href="/features/projects/projects.css">
+<link rel="stylesheet" href="/features/authoring/authoring.css">
+<link rel="stylesheet" href="/features/scene/cameras.css">
+<link rel="stylesheet" href="/features/tasks/task.css">
+<link rel="stylesheet" href="/features/evaluation/evaluation.css">
+<link rel="stylesheet" href="/features/results/playback.css">
+<link rel="stylesheet" href="/styles/responsive.css"><link rel="stylesheet" href="/features/tasks/budget.css"><link rel="stylesheet" href="/features/results/results.css"><link rel="stylesheet" href="/features/scene/scene.css"><link rel="stylesheet" href="/features/tasks/lifecycle.css"><link rel="icon" href="/assets/mark.svg"><script type="module" src="/app.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="brand" href="#build"><img class="mark" src="/assets/mark.svg" alt=""> EMBODIED STUDIO</a><span id="connection" class="connection">Connecting…</span><button id="open-environment" class="quiet">Environment</button><button id="open-connections" class="quiet accounts-top">Accounts</button><div class="languages"><button data-language="en">EN</button><button data-language="zh">中文</button></div></header>
+<aside class="sidebar"><div class="section-title"><span>Projects</span><button id="new-project" aria-label="New project">＋</button></div><div id="projects"></div><div class="section-title history-title">Run history</div><div id="jobs"></div></aside>
+<main id="main"><div id="environment-summary" class="environment-summary"></div><div id="draft-lifecycle" class="lifecycle-banner" hidden></div><div class="workspace-title"><div><h1 id="project-display-title">Your workspace</h1><p id="run-title" class="muted small"></p></div><div class="heading-actions"><button id="new-project-main" class="quiet">New project</button></div></div>
+<div id="welcome" hidden><div class="welcome-symbol">＋</div><h2>Create your first project.</h2><p>Bring a task package. Build, refine and evaluate it here.</p><form id="welcome-form"><label for="welcome-name">Project name</label><input id="welcome-name" required placeholder="Tabletop tasks"><button type="submit" class="primary">Create project →</button></form></div>
+<div id="project-workflow"><nav id="stage-tabs" class="stage-tabs" aria-label="Workflow"><button data-stage-link="build">01 <span>Build / Edit</span></button><button data-stage-link="task">02 <span>Review / Save</span></button><button data-stage-link="evaluate">03 <span>Evaluate</span></button><button data-stage-link="results">04 <span>Results</span></button></nav>
+<div id="project-load-status" role="status" aria-live="polite" hidden></div>
+<div class="run-toolbar"><span id="run-state" class="status">No run selected</span><span><button id="cancel-run" hidden>Cancel run</button><button id="rerun" hidden>Run again</button></span></div>
+<section id="decision-panel" class="decision-panel" hidden aria-live="polite"></section>
+<section data-workflow-stage="build" id="build-stage"><div class="build-layout"><div class="build-work"><section id="authoring-panel" hidden>
+<details id="intake-details" open><summary>Task input</summary><div class="intake-grid"><form id="task-package-form"><h2>Import a task specification</h2><p class="muted small">Include task.yaml and the initial reference image.</p><label for="task-package-file">Task Input ZIP</label><input id="task-package-file" type="file" accept=".zip,application/zip"><p id="task-package-limit" class="muted small"></p><details><summary>Use a server directory</summary><label for="task-package-source">Absolute directory on the server</label><input id="task-package-source" placeholder="/path/to/task"><p class="muted small">A server path does not upload a folder from your computer.</p></details><button id="queue-package" class="primary" type="submit" disabled>Build task</button></form></div></details>
+</section>
+<div id="scene-area" class="surface-panel"><div class="section-head"><h2>Scene preview</h2><button id="open-objects" class="text-button">Object properties</button></div><div class="viewport"><img id="primary-image" alt="Scene preview" hidden><video id="primary-video" hidden></video><div id="empty-view"><img class="viewport-mark" src="/assets/mark.svg" alt=""><h2>No scene yet</h2><p id="empty-view-hint"></p></div><span class="camera-label" id="camera-label" hidden></span></div><div class="preview-switches"><div class="cameras" id="cameras"></div></div><div id="scene-composer"><form id="authoring-form">
+            <label for="scene-prompt">What would you like to change?</label>
+            <textarea id="scene-prompt" rows="3" maxlength="20000" required placeholder="Describe a change or answer the Agent's pending question…"></textarea>
+            <label class="inline-check resume-check"><input type="checkbox" id="scene-resume" disabled /> Continue selected scene conversation</label>
+            <button id="queue-scene" class="primary" type="submit" disabled>Apply change</button>
+          </form></div></div>
+<details id="checks-details"><summary>Build evidence</summary><div id="scene-reports" hidden></div><section id="task-setting-panel" hidden><details id="task-edit-disclosure"><summary>Edit task specification</summary><form id="task-setting-form">
+
+            <label for="task-requirements">Edit task</label>
+            <textarea id="task-requirements" rows="3" maxlength="20000" required placeholder="Robot and placement, goal, scoring, allowed information, limits…"></textarea>
+            <button id="draft-setting" class="primary" type="submit" disabled>Apply task changes</button>
+          </form></details><details id="candidate-reviews"><summary>Scene candidate & reviews</summary><label for="task-scene">Scene with physical observation</label><select id="task-scene" required></select><button id="refresh-setting">Refresh</button><button id="prepare-setting" disabled>Prepare current draft for review</button><label for="task-review-choice">Prepared review</label><select id="task-review-choice"></select></details></section><div id="task-review-details"></div><details id="review-history"><summary id="review-history-heading">Version history</summary><div id="review-version-history"></div></details></details></div>
+<aside class="build-controls" aria-label="Authoring settings">
+  <section id="build-settings" class="model-card">
+    <h2>Authoring Agent</h2>
+    <p id="agent-runtime" class="muted small"></p>
+
+    <div class="model-field-label"><label for="scene-connection">Connection</label><button type="button" class="text-button" data-manage-models="scene">Manage</button></div>
+    <select id="scene-connection"></select>
+    <div class="authoring-model-fields">
+      <div><div class="model-field-label"><label for="scene-model">Model</label><button type="button" id="refresh-scene-models" class="text-button" aria-label="Refresh model list">↻</button></div><select id="scene-model" required></select></div>
+      <div><label for="scene-effort">Thinking effort</label><select id="scene-effort" required></select></div>
+    </div>
+    <div class="model-verification"><p id="scene-model-status" class="muted small" role="status"></p><button id="check-scene-model" type="button">Verify model</button></div>
+  </section>
+  <section class="refinement-card quality-options" aria-labelledby="quality-options-title">
+    <h2 id="quality-options-title">Independent Critics</h2>
+    <label class="critic-toggle"><input id="workflow-appearance" type="checkbox" checked><span><strong>Appearance Critic</strong><small>Checks the scene against the specification and reference images.</small></span></label>
+    <label class="critic-toggle"><input id="quality-enabled" type="checkbox" checked><span><strong>Task-Quality Critic</strong><small>Checks task behavior, scoring and execution.</small></span></label>
+    <div class="review-controls">
+      <fieldset id="quality-fields">
+        <label for="quality-physical">Physical validation</label>
+        <select id="quality-physical"><option value="basic">Basic review (default)</option><option value="core">Core physical verification</option><option value="custom">Selected checks</option></select>
+        <div id="quality-physical-custom" hidden><label for="quality-physical-checks">Checks to verify (one per line)</label><textarea id="quality-physical-checks" rows="3"></textarea></div>
+        <details class="inspector-disclosure"><summary>Review limits</summary><div class="review-budget-fields">
+          <div><label for="quality-validation-rounds">Maximum validation rounds</label><input id="quality-validation-rounds" type="number" step="1"></div>
+          <div><label for="quality-rounds">Maximum repair rounds</label><input id="quality-rounds" type="number" step="1"></div>
+          <div><label for="quality-seconds">Review time budget (seconds)</label><input id="quality-seconds" type="number" step="1"></div>
+          <p class="muted small">The review budget starts once a runnable task exists. Leave repair rounds blank for no round limit.</p>
+        </div></details>
+      </fieldset>
+      <details class="inspector-disclosure"><summary>Build limits & self-review</summary>
+        <label class="inline-check"><input id="workflow-self-review" type="checkbox"> Extra author self-review</label>
+        <label for="workflow-seconds">Total build time (seconds)</label><input id="workflow-seconds" type="number" placeholder="No overall limit">
+        <p class="muted small">Includes building, checks and repairs. Leave blank for no overall limit.</p>
+      </details>
+      <p id="quality-options-status" class="muted small" role="status"></p>
+    </div>
+  </section>
+  <details class="refinement-card"><summary>Appearance refinement</summary>
+    <label class="inline-check"><input id="refinement-override" type="checkbox"> Customize for this build</label>
+    <p id="refinement-help" class="muted small"></p>
+    <p id="refinement-summary" class="muted small"></p>
+    <fieldset id="refinement-fields" disabled><label for="refinement-rounds">Extra rounds</label><select id="refinement-rounds"></select>
+      <label class="inline-check"><input id="refinement-early-finish" type="checkbox" checked> Allow early finish</label>
+      <label for="refinement-seconds">Total budget (seconds)</label><input id="refinement-seconds" type="number"><label for="refinement-focus">Focus (one per line)</label><textarea id="refinement-focus" rows="3"></textarea>
+    </fieldset>
+  </details>
+</aside></div></section>
+<section data-workflow-stage="task" id="task-stage" hidden><div class="task-grid"><div class="surface-panel task-review-work"><section id="task-quality-summary" hidden aria-live="polite"></section><h2>Task specification &amp; scoring</h2><div id="task-review-content"><p class="muted">Select a checked scene or a prepared review.</p></div></div>
+<aside class="task-side surface-panel"><section id="task-review-panel" hidden aria-live="polite"><h3 id="task-card-heading">Current task</h3><button id="return-current-task" class="text-button" hidden>Return to current task</button><div id="task-review-version"></div><p id="task-card-detail" class="small" hidden></p><button id="task-card-recover" hidden>View run details</button><label class="inline-check"><input id="confirm-rules" type="checkbox"> I reviewed the specification and scoring.</label><button id="confirm-setting" class="primary" disabled>Save task version</button><button id="go-evaluate" hidden>Set up evaluation →</button><button id="export-setting" disabled hidden>Download Full ZIP</button><button id="export-runtime-setting" disabled hidden>Download Runtime ZIP</button><button id="edit-task-version" hidden>Continue editing</button><p id="task-save-note" class="muted small">You decide whether this saved version is final. Saving does not publish it to a benchmark.</p></section><details id="fixed-versions"><summary id="fixed-version-heading">Version history</summary><div id="fixed-version-list"></div></details><details><summary>Other fixed tasks</summary><div id="saved-tasks"></div></details></aside></div></section>
+<section data-workflow-stage="evaluate" id="evaluate-stage" hidden>
+  <div class="evaluation-modes" role="group" aria-label="Evaluation mode">
+    <button type="button" data-evaluation-mode="single" aria-pressed="true">Single task</button>
+    <button type="button" data-evaluation-mode="batch" aria-pressed="false">RoboCha-40 batch</button>
+  </div>
+  <div class="evaluation-grid"><section class="camera-monitor surface-panel"><div class="section-head"><h2>Live cameras</h2><span id="live-status" class="muted small">Waiting for an evaluation</span></div><div id="live-grid" class="camera-grid"></div><p id="live-caption" class="muted small"></p><details id="live-scene-details" open><summary class="section-head"><h2>3D scene</h2></summary></details></section><section class="evaluation-form surface-panel"><h2>Evaluation setup</h2><form id="evaluation-form">
+          <div id="runtime-package-picker">
+            <input id="runtime-zip" type="file" accept=".zip,application/zip" hidden>
+            <button id="choose-runtime" type="button">Choose local Runtime ZIP</button>
+            <span id="runtime-upload-status" role="status"></span>
+          </div>
+          <div class="evaluation-task-fields">
+            <div><label for="task">Saved task</label><select id="task" required></select></div>
+            <div><label for="profile">Policy profile</label><select id="profile" required></select></div>
+          </div>
+
+          <div id="task-robot-summary" class="task-robot-summary" aria-live="polite"></div>
+          <div id="profile-info" class="profile-info"></div>
+          <section id="policy-service-status" class="policy-service-status" hidden aria-live="polite"></section>
+          <div id="vlm-selection" hidden><section class="model-card evaluation-model"><h2>Policy model</h2>
+            <div class="evaluation-core-fields">
+              <div><div class="model-field-label"><label for="vlm-connection">Connection</label><button type="button" class="text-button" data-manage-models="vlm">Manage</button></div><select id="vlm-connection"></select></div>
+              <div><label for="vlm-family">Model family</label><select id="vlm-family" disabled></select></div>
+              <div><div class="model-field-label"><label for="vlm-model">Model</label><button type="button" id="refresh-vlm-models" class="text-button" aria-label="Refresh model list">↻</button></div><select id="vlm-model"></select></div>
+              <div><label for="vlm-effort">Thinking effort</label><select id="vlm-effort"></select></div>
+              <div><label for="vlm-compact-images">Image threshold</label><input id="vlm-compact-images" type="text" inputmode="numeric" placeholder="null" aria-describedby="vlm-status"></div>
+            </div>
+            <div class="model-verification"><p id="vlm-status" class="muted small" role="status"></p><button id="check-selected-vlm-model" type="button">Verify model</button></div>
+            <details class="run-options"><summary>Enter a Model ID</summary>
+              <label for="vlm-custom-model">Model ID</label>
+              <input id="vlm-custom-model" type="text" autocomplete="off" maxlength="256" placeholder="Native model ID">
+              <label for="vlm-custom-effort">Thinking to verify</label>
+              <input id="vlm-custom-effort" type="text" autocomplete="off" maxlength="16" placeholder="e.g. high">
+              <button id="check-vlm-model" type="button">Verify model</button>
+            </details>
+
+            </section><details class="run-options"><summary>Robot execution options</summary><div id="motion-backend-field"><label for="vlm-planning-mode">Motion planning</label><select id="vlm-planning-mode"></select></div>            <label for="vlm-route">Execution route</label>
+            <select id="vlm-route"></select>
+            <label class="inline-check"><input id="vlm-allow-give-up" type="checkbox"> Allow model to give up</label>
+            <p class="muted small">Off by default. Task conditions and budgets still end the run.</p>
+            </details>
+          </div>
+          <details class="budget-disclosure"><summary>Execution budget</summary><section id="evaluation-execution-budget" class="execution-budget" hidden aria-live="polite"></section></details>
+          <button type="button" class="text-button evaluation-environment" data-open-environment="1">Configure policy services</button><details><summary>Overrides for this evaluation</summary><p class="muted small">Defaults come from Environment. Changes here apply only to this run.</p><label for="service-endpoint">Policy service</label><input id="service-endpoint" type="url" placeholder="ws://host:port"><button id="connect-service" type="button">Read service models</button><label for="results-root">Results directory (optional, on server)</label>
+          <input id="results-root" type="text" placeholder="Use the profile’s output directory" />
+          </details>
+
+          <div class="evaluation-submit"><label for="episodes">Episodes<input id="episodes" type="number" min="1" step="1" value="1" required></label><button class="primary" id="queue" type="submit" disabled>Run evaluation</button></div>
+        </form></section></div></section>
+<section data-workflow-stage="results" id="results-stage" hidden>
+<div class="result-heading"><div><h2 id="result-title">Evaluation results</h2><p id="result-identity"></p></div><div class="result-actions"><button id="download-result-csv" disabled>Metrics CSV</button><button id="download-results" class="primary" disabled>Download result bundle</button><button id="setup-another" class="quiet">Set up another run →</button></div></div>
+<div class="result-history"><label id="result-run-label" for="result-run">Evaluation history</label><select id="result-run"></select></div>
+<p id="result-status" class="result-status" role="status" aria-live="polite"></p><div id="result-export-status" role="status" aria-live="polite"></div>
+<div id="result-content" hidden><section id="result-policy"></section><div id="result-metrics" class="result-metrics"></div><p id="result-alert" hidden></p>
+<div class="result-episode-toolbar"><div><label id="result-episode-label" for="result-episode">Episode playback</label><select id="result-episode"></select></div><p id="result-episode-info"></p></div>
+<details class="budget-disclosure"><summary>Episode budget</summary><section id="result-execution-budget" class="execution-budget" hidden></section></details>
+<p class="no-recordings muted small">No recording for this episode.</p><div id="record-grid" class="camera-grid"></div><div class="playback"><button id="record-play" disabled>Play</button><input id="record-seek" type="range" min="0" max="1" step="0.01" value="0" aria-label="Playback position" disabled><span id="record-time">00:00</span><select id="record-speed" aria-label="Playback speed" disabled><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div><div id="record-downloads"></div>
+<details class="result-expand"><summary id="result-details-heading">Calls, usage &amp; configuration</summary><div id="result-details"></div></details>
+<details class="result-expand"><summary id="result-package-heading">What's in the result bundle?</summary><p id="result-package-copy"></p></details></div></section>
+<details class="evidence"><summary>Run events & logs</summary><div class="run-summary" id="run-summary"></div><div id="events" class="events"></div></details></div>
+<p id="notice" role="status" aria-live="polite"></p><footer>Embodied Studio</footer></main>
+<dialog id="settings-dialog"><div class="dialog-heading"><h2>Object properties</h2><button id="close-settings" aria-label="Close settings">×</button></div><section id="scene-edit-panel" hidden>
+          <div class="panel-heading"><h2>Scene properties</h2></div>
+          <p id="scene-edit-source" class="muted small"></p>
+          <form id="scene-edit-form">
+            <label for="scene-object">Object</label><select id="scene-object" required></select>
+            <p id="scene-object-info" class="small"></p>
+            <label>World position (metres)</label>
+            <div class="coordinate-fields">
+              <input id="object-x" aria-label="Object X" type="number" step="any" required />
+              <input id="object-y" aria-label="Object Y" type="number" step="any" required />
+              <input id="object-z" aria-label="Object Z" type="number" step="any" required />
+            </div>
+            <label>Dimensions (metres)</label>
+            <div class="coordinate-fields">
+              <input id="object-width" aria-label="Object width" type="number" step="any" min="0.000001" required />
+              <input id="object-depth" aria-label="Object depth" type="number" step="any" min="0.000001" required />
+              <input id="object-height" aria-label="Object height" type="number" step="any" min="0.000001" required />
+            </div>
+            <label for="object-changes">Appearance or interaction changes</label>
+            <textarea id="object-changes" rows="3" maxlength="8000" placeholder="Colour, material, shape or required behavior…"></textarea>
+            <button id="apply-object" class="primary" type="submit">Apply with Authoring Agent</button>
+          </form>
+          <p class="muted small">The Agent edits the Blender source and rechecks affected physics. Existing saved tasks keep their version.</p>
+        </section></dialog>
+<dialog id="project-dialog"><form id="project-form"><h2>Create a project</h2><label for="project-title">Project name</label><input id="project-title" required placeholder="Tabletop tasks"><div class="dialog-actions"><button type="button" id="close-dialog">Cancel</button><button class="primary" type="submit">Create project</button></div></form></dialog>
+<dialog id="delete-project-dialog" aria-labelledby="delete-project-title" aria-describedby="delete-project-warning"><form id="delete-project-form">
+<p class="eyebrow">Delete project</p><h2 id="delete-project-title">Delete this project?</h2><p id="delete-project-name"></p>
+<ul class="delete-scope"><li>Task packages, reference images, scenes, reviews and private saved tasks.</li><li>Run history, results, recordings and 3D data owned by this project.</li></ul>
+<p id="delete-project-warning">This permanently removes the files. There is no recycle bin or restore.</p>
+<div id="delete-project-details"></div><p id="delete-project-error" role="alert"></p>
+<div class="dialog-actions"><button type="button" id="delete-project-reload" hidden>Refresh details</button><button type="button" id="delete-project-cancel">Cancel</button><button class="primary" type="submit" id="delete-project-confirm" disabled>Delete permanently</button></div>
+</form></dialog>
+<dialog id="connections-dialog"><div class="dialog-heading"><h2 id="connections-title">Accounts</h2><button id="close-connections" aria-label="Close">×</button></div><div id="connections-content"></div></dialog>
+<dialog id="environment-dialog" aria-labelledby="environment-title"><div class="dialog-heading"><h2 id="environment-title">Environment</h2><button id="close-environment" aria-label="Close">×</button></div><div id="environment-content"></div></dialog><dialog id="bundle-dialog" aria-labelledby="bundle-dialog-title"><div class="dialog-top"><h2 id="bundle-dialog-title">Import complete task</h2><button id="close-bundle-dialog" aria-label="Close">×</button></div>
+<form id="bundle-import-form"><label for="bundle-title">New project name</label><input id="bundle-title" required placeholder="My restored task"><label for="bundle-file">Complete task bundle · ZIP</label><input id="bundle-file" type="file" accept=".zip" required><progress id="bundle-import-progress" max="1" value="0" aria-label="Upload progress"></progress><p id="bundle-import-status" role="status"></p><div class="lifecycle-actions"><button id="start-bundle-import" class="primary">Import / resume</button><button id="pause-bundle-import" type="button">Pause</button><button id="cancel-bundle-import" type="button">Discard upload</button></div></form>
+<section id="bundle-import-result" hidden aria-live="polite"><div class="bundle-success-icon" aria-hidden="true">✓</div><p id="bundle-result-message"></p><dl class="bundle-result-details"><div><dt>Project</dt><dd id="bundle-result-project"></dd></div><div><dt>Imported version</dt><dd id="bundle-result-task"></dd></div><div><dt>Draft</dt><dd id="bundle-result-draft"></dd></div></dl><p id="bundle-result-compatibility" class="lifecycle-warning" hidden></p><div class="lifecycle-actions"><button id="bundle-result-view" class="primary">View task</button><button id="bundle-result-evaluate">Set up evaluation</button><button id="bundle-result-edit">Continue editing</button></div><p id="bundle-result-status" role="status"></p></section></dialog>
+</body></html>

@@ -1,0 +1,105 @@
+task:
+  id: R02
+  title: Sliding Number Puzzle
+
+references:
+  - id: initial
+    file: references/r02-puzzle.png
+    description: Initial board arrangement and rear goal display.
+
+scene:
+  description: |-
+    Place a fixed 4×4 board on a 1.30 m × 1.10 m × 0.04 m table. Center
+    the tabletop at X = 0, Y = 0, with its top at Z = 0.765 m. Center the
+    board at X = 0, Y = −0.13 m.
+    Tiles face the robot. The board is 312 mm square with a 72 mm cell pitch.
+
+    Initial board (0 denotes the empty cell):
+      5   1   6   2
+      10  7   8   3
+      0   11  12  15
+      14  9   13  4
+
+    The rear display is centered at [0, 0.17, 0.985] m and shows the goal:
+      1   2   3   4
+      5   6   7   8
+      9   10  11  12
+      13  14  15  0
+
+    Use 70 × 70 × 14 mm white numbered tile bodies, 40 × 40 × 14 mm top pads,
+    8 mm cross slots, 6 mm diameter × 12 mm round guide stems, and
+    24 mm diameter × 2 mm round captive feet. Retain the 8 mm continuous
+    bottom base and 2 mm deck. The base and deck center heights are
+    769 and 780 mm. The tile body, stem, foot, and pad center heights
+    are 788, 780, 776, and 802 mm, respectively.
+
+  interactions:
+    - id: physical_sliding
+      description: |-
+        Robot contact pushes tiles along the slots. Keep passive X/Y translation
+        using undriven D6 constraints that lock vertical motion and all rotations.
+        Preserve bearing support and reliable passive stopping after the robot
+        separates. Tune permitted friction and passive dissipation within the
+        specified geometry. The passive dissipation is a uniform viscous drag on
+        each tile's X/Y velocity, F = −200 s^-1 × m × v, that the task code
+        applies before every physics step, independent of cell, score, contact
+        and commands. Use no drives, snapping, automatic centering, pose or
+        velocity resets, or state-dependent axis switching.
+
+robots:
+  - preset: arx_x5
+    setup: |-
+      Use one canonical dual-arm ARX X5 with preset initial joints. Left and right bases are
+      at [−0.30, −0.45, 0.765] m and [0.30, −0.45, 0.765] m, both with +90° yaw. Keep the
+      canonical wrist camera mounts. The head camera is at [0, −0.41, 1.308] m with Euler
+      angles [40°, 0°, 0°].
+
+evaluation:
+  goal: The fifteen numbered tiles are settled in their target cells and the lower-right cell is empty.
+
+  rules: |-
+    Start from the fixed board with no randomization. The initial score is 0.
+    The policy observes normal live robot cameras, proprioception and the
+    rear goal display. Keep construction materials and solutions private.
+
+    Either arm may push a tile adjacent to the blank or a contiguous straight
+    row or column of tiles one cell toward its end blank. Ordinary contact,
+    blockage, retries, incomplete pushes and backtracking are allowed.
+    These actions do not trigger a violation termination.
+    Count one move for each completed tile-cell slide, including each tile
+    in a chain. Keep this count for diagnostics only.
+
+    End on stable restoration, budget exhaustion or voluntary stop.
+    Use the current score at termination. Model waiting does not advance
+    simulation. Track a wall-clock cutoff separately, starting at the first
+    ready-scene observation and including inference waits.
+
+  scoring:
+    description: |-
+      Score = 100 × K / 15. K is the number of correctly numbered tiles that
+      are unambiguously in their target cells, supported by the deck and
+      settled, also while the robot touches it. Allow normal mechanical
+      clearance. A moving tile or one between cells earns no credit. Calibrate
+      cell assignment and settling tolerances against the actual clearance and
+      solver noise.
+
+      Use the current state throughout. A tile loses credit if displaced.
+      Stable restoration of all 15 tiles earns 100, with no completion or
+      withdrawal bonus. The 24-hour wall-clock cutoff only stops a stalled run and
+      is reported as a fault to rerun, without adding control steps.
+
+  episode:
+    max_action_steps: 2500
+    max_simulation_seconds: 100
+    max_decision_cycles: 2500
+    episode_wall_time_s: 86400
+    control_frequency_hz: 25
+    physics_frequency_hz: 250
+
+  policy_inputs:
+    instruction: >-
+      Slide the numbered tiles within the board to match the rear goal display:
+      1-15 in row-major order, with the blank in the lower-right corner. Push a
+      tile adjacent to the blank, or a straight contiguous chain with the blank
+      at its end, one cell toward the blank. Finish with all fifteen tiles
+      correctly positioned and settled.

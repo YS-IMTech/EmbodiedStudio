@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "adapter": "deformable_contact_beta",
+  "experimental": true,
+  "deformable_kind": "surface",
+  "materials": {
+    "contact": {
+      "static_friction": 0.6,
+      "dynamic_friction": 0.6,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "solid": {
+      "approximation": "convexHull",
+      "material": "contact",
+      "contact_offset_m": 0.001,
+      "rest_offset_m": 0,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/SM_Mount": {
+      "mass_kg": 1,
+      "position_iterations": 32,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/SM_JawLeft": {
+      "mass_kg": 1,
+      "position_iterations": 32,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/SM_JawRight": {
+      "mass_kg": 1,
+      "position_iterations": 32,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/SM_Mount/SM_Mount_Mesh": "solid",
+    "/Scene/SM_JawLeft/SM_JawLeft_Mesh": "solid",
+    "/Scene/SM_JawRight/SM_JawRight_Mesh": "solid",
+    "/Scene/SM_Base/SM_Base_Mesh": "solid"
+  },
+  "surface_materials": {
+    "fabric": {
+      "youngs_modulus_pa": 100000,
+      "poissons_ratio": 0.3,
+      "dynamic_friction": 0.6,
+      "thickness_m": 0.001,
+      "bending_rigidity_n_m": 1e-05
+    }
+  },
+  "surface_bodies": {
+    "/Scene/SM_Sheet/SM_Sheet_Mesh": {
+      "material": "fabric",
+      "mass_kg": 0.04,
+      "contact_offset_m": 0.0015,
+      "rest_offset_m": 0.0005,
+      "position_iterations": 32,
+      "self_collision": true,
+      "speculative_ccd": true,
+      "collision_pair_update_frequency": 4,
+      "collision_iteration_multiplier": 4,
+      "render_surface": {
+        "thickness_m": 0.001,
+        "smooth": true
+      }
+    }
+  },
+  "articulations": {
+    "/Scene/SM_Mount": {
+      "self_collision": false
+    }
+  },
+  "joints": {
+    "/Scene/Joints/Mount": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/SM_Mount",
+      "position0_m": [
+        0,
+        0.14,
+        0.335
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/Joints/Left": {
+      "kind": "prismatic",
+      "body0": "/Scene/SM_Mount",
+      "body1": "/Scene/SM_JawLeft",
+      "position0_m": [
+        -0.006,
+        -0.14,
+        -0.015
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        -0.03,
+        0.0015
+      ],
+      "drive": {
+        "stiffness": 10000,
+        "damping": 200,
+        "max_effort": 50,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Joints/Right": {
+      "kind": "prismatic",
+      "body0": "/Scene/SM_Mount",
+      "body1": "/Scene/SM_JawRight",
+      "position0_m": [
+        0.006,
+        -0.14,
+        -0.015
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        -0.0015,
+        0.03
+      ],
+      "drive": {
+        "stiffness": 10000,
+        "damping": 200,
+        "max_effort": 50,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    }
+  }
+}

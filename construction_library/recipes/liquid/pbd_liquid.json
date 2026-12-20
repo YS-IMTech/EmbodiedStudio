@@ -1,0 +1,56 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.pbd_liquid",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "liquid",
+    "mechanism": "passive_liquid"
+  },
+  "requires": [
+    "physics.liquid",
+    "interaction.contain",
+    "interaction.fluid_transfer",
+    "content.construction_recipes"
+  ],
+  "name": "Blender fill volume, baked native PBD particles and retained region/spill measurements",
+  "applicability": [
+    "Author the requested vessel and a separate closed Blender fill mesh. Use input-specific geometry and materials; the rectangular example is optional.",
+    "The tools measure world-space boxes. They do not by themselves validate an arbitrary curved cavity or controlled pouring."
+  ],
+  "construction": [
+    "Keep openings real and collision walls thick enough for selected particle spacing. Triangulate and apply scale.",
+    "Source mesh defines initial volume and appearance, then is hidden after native sampling cleanup. Retain Blender sources for editing."
+  ],
+  "physics_guidance": [
+    "Read construction_library/guides/deformables/liquid-authoring.md. Particle spacing, density and solver coefficients are explicit example choices, not calibrated water.",
+    "Baked particle coordinates and mass configuration load directly; do not sample again for re-evaluation.",
+    "The tool enables GPU readback and retains all spills. Never delete lost particles or reset positions to force containment.",
+    "Isaac Sim 5.1 GPU execution ignores sweep CCD requests, so these examples set enable_ccd: false. Native probes reject ignored CCD requests; verify discrete contacts at the selected timestep."
+  ],
+  "checks": [
+    "Use studio_configure_liquid then studio_probe_liquid with named measurement regions and exact steps/dt.",
+    "Use studio_check_liquid for region_fraction, displacement and minimum_z. Match boxes to actual cavity geometry; use different checks for curved receivers.",
+    "Inspect actual native views. The initial source mesh must not remain as a floating duplicate.",
+    "Recheck changed geometry, fluid scale, density and combinations; passive drop is not robot pouring."
+  ],
+  "limitations": [
+    "One liquid, passive rigid surroundings; no mixing/phase change or coupled deformable qualification.",
+    "The example's 99% occupancy criterion is not a user-approved benchmark threshold; a few particles can end outside the receiver.",
+    "No autonomous general-suite acceptance, controlled pour or quantified library-benefit evidence."
+  ],
+  "source_files": {
+    "liquid_example.py": {
+      "path": "recipes/liquid/liquid_example.py"
+    },
+    "liquid_example.yml": {
+      "path": "recipes/liquid/liquid_example.yml"
+    },
+    "liquid_regions.json": {
+      "path": "recipes/liquid/liquid_regions.json"
+    },
+    "liquid_checks.json": {
+      "path": "recipes/liquid/liquid_checks.json"
+    }
+  }
+}

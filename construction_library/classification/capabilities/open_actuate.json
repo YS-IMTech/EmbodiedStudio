@@ -1,0 +1,49 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "interaction.open_actuate",
+  "version": "0.0.0",
+  "kind": "interaction_capability",
+  "matches": {
+    "capability": "open_actuate"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Parts, joint axes, limits and actuation/retention where needed; opening labels do not create mechanics.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "composition_rules": [
+    "Capabilities describe required physical behavior involving objects, parts and sometimes robots. They are not policy skills or check-passed badges.",
+    "Multiple individually supported entries do not establish their coupled behavior.",
+    "Scene appearance, native functionality, and task/robot-dependent qualification have separate coverage records.",
+    "Liquid absorption, wet-cloth mechanics, arbitrary slicing and state-transition logic are not silently included in base cloth/fluid entries."
+  ],
+  "selection": "Choose one or more capabilities from required interactions, not object-name rules.",
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.jointed_rigid",
+    "recipe.deformable_contact",
+    "foundation.runtime_evidence"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "general_implementation": {
+    "scope": "Opening, closing and actuation",
+    "common_cases": [
+      "hinges",
+      "sliders",
+      "spring-return mechanisms"
+    ],
+    "obligations": [
+      "Joint frames/ranges and aperture; contact-driven or specified actuation"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/articulation/mechanism.py",
+      "src/embodied_studio/authoring/checks/physics/mechanism_checks.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.articulated_opening",
+    "object.spring_clamp"
+  ]
+}

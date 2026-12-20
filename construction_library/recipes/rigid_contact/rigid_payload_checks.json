@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "joint_checks": [
+    {
+      "id": "lift",
+      "joint": "/Scene/Lift",
+      "phase": 4,
+      "target": 0.12,
+      "tolerance": 0.002,
+      "max_speed": 0.02,
+      "duration_s": 0.3
+    }
+  ],
+  "body_checks": [
+    {
+      "id": "held",
+      "kind": "region",
+      "body": "/Scene/Payload",
+      "phase": 4,
+      "duration_s": 0.3,
+      "region": {
+        "min_m": [
+          -0.04,
+          -0.04,
+          0.1
+        ],
+        "max_m": [
+          0.04,
+          0.04,
+          0.19
+        ]
+      }
+    },
+    {
+      "id": "raised",
+      "kind": "displacement",
+      "body": "/Scene/Payload",
+      "phase": 4,
+      "minimum_m": 0.1
+    },
+    {
+      "id": "released",
+      "kind": "region",
+      "body": "/Scene/Payload",
+      "phase": 6,
+      "duration_s": 0.5,
+      "region": {
+        "min_m": [
+          -0.08,
+          -0.08,
+          -0.001
+        ],
+        "max_m": [
+          0.08,
+          0.08,
+          0.065
+        ]
+      }
+    }
+  ],
+  "contact_checks": [
+    {
+      "id": "left-hold",
+      "pair": "left",
+      "phase": 4,
+      "duration_s": 0.3,
+      "minimum_force_n": 0.2,
+      "maximum_force_n": 30
+    },
+    {
+      "id": "right-hold",
+      "pair": "right",
+      "phase": 4,
+      "duration_s": 0.3,
+      "minimum_force_n": 0.2,
+      "maximum_force_n": 30
+    },
+    {
+      "id": "left-released",
+      "pair": "left",
+      "phase": 6,
+      "duration_s": 0.5,
+      "minimum_force_n": 0,
+      "maximum_force_n": 0.01
+    },
+    {
+      "id": "right-released",
+      "pair": "right",
+      "phase": 6,
+      "duration_s": 0.5,
+      "minimum_force_n": 0,
+      "maximum_force_n": 0.01
+    }
+  ]
+}

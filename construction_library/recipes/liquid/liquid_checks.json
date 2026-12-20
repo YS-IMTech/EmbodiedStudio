@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "received",
+      "kind": "region_fraction",
+      "region": "basin",
+      "minimum_fraction": 0.99,
+      "maximum_fraction": 1,
+      "duration_s": 0.5
+    },
+    {
+      "id": "left_source",
+      "kind": "region_fraction",
+      "region": "source",
+      "minimum_fraction": 0,
+      "maximum_fraction": 0.01,
+      "duration_s": 0.5
+    },
+    {
+      "id": "moved",
+      "kind": "displacement",
+      "minimum_m": 0.1
+    }
+  ]
+}

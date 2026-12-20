@@ -1,0 +1,56 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.robot_payload",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "rigid",
+    "capability": "grasp_release",
+    "mechanism": "robot_payload_contact"
+  },
+  "requires": [
+    "physics.rigid",
+    "recipe.robot_approach",
+    "interaction.grasp_release"
+  ],
+  "name": "Actual ARX grasp, lift, placement and release",
+  "applicability": [
+    "Input-specific free rigid objects within the ARX X5 reach and gripper aperture. The included blue cube is one example, not an appearance template."
+  ],
+  "construction": [
+    "Read construction_library/guides/robots/robot-authoring.md. Build the requested free object, working support and visible robot mounting in Blender. Keep actual dimensions and grasp clearance.",
+    "Use studio_configure_physics, studio_probe_robot and studio_check_robot. Declare the payload path and native collision geometry.",
+    "Approach motions may use collision-aware CuRobo. Explicit differential_ik segments can execute contact diagnostics with world flange poses, finite duration and gripper targets. They do not provide collision avoidance.",
+    "Changing the gripper invalidates its planning cover; the tool rejects later CuRobo segments in that same probe. Use a fresh probe if a new planning cover is required."
+  ],
+  "physics_guidance": [
+    "Preserve the preset's finite-effort robot actuators and joint limits. No attachments, object pose writes or joint state writes after reset.",
+    "Choose geometry-specific approach, closure, hold, lower and retreat targets. The example uses a 0.08 kg, 50 mm cube at 240 Hz; these values are not a universal object/controller calibration.",
+    "Full native cooked collision vertices, actual payload pose, both finger-to-payload forces and nonfinger forces are measured."
+  ],
+  "checks": [
+    "Measure the same free object above the support while both fingers contact it.",
+    "Observe placement back onto the support and zero finger force after opening and retreat.",
+    "Replay the saved asset independently with identical plan and checks. Retain failed attempts."
+  ],
+  "limitations": [
+    "Example diagnostic, not autonomous construction, policy success or formal qualification.",
+    "Endpoint, full-body region and force checks are not a complete penetration certificate.",
+    "The example uses the preset ARX stiffness and effort; measured grasp force is not calibrated to a physical robot.",
+    "One robot and rigid object; cloth grasping, bimanual control and attached-payload collision planning require separate evidence."
+  ],
+  "source_files": {
+    "robot_payload_blender.py": {
+      "path": "recipes/robot_payload/robot_payload_blender.py"
+    },
+    "robot_payload_physics.json": {
+      "path": "recipes/robot_payload/robot_payload_physics.json"
+    },
+    "robot_payload_plan.json": {
+      "path": "recipes/robot_payload/robot_payload_plan.json"
+    },
+    "robot_payload_checks.json": {
+      "path": "recipes/robot_payload/robot_payload_checks.json"
+    }
+  }
+}

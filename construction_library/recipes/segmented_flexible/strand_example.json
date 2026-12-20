@@ -1,0 +1,1363 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "rope": {
+      "static_friction": 0.6,
+      "dynamic_friction": 0.5,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "static": {
+      "approximation": "none",
+      "material": "rope",
+      "contact_offset_m": 0.002,
+      "rest_offset_m": 0.0005,
+      "sdf_resolution": null
+    },
+    "link": {
+      "approximation": "convexHull",
+      "material": "rope",
+      "contact_offset_m": 0.002,
+      "rest_offset_m": 0.0005,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/Link000": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link001": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link002": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link003": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link004": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link005": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link006": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link007": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link008": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link009": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link010": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link011": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link012": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link013": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link014": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link015": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link016": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link017": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link018": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link019": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link020": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link021": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link022": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link023": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link024": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link025": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link026": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link027": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link028": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link029": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link030": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link031": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link032": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link033": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link034": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link035": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link036": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link037": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link038": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    },
+    "/Scene/Link039": {
+      "mass_kg": 0.004,
+      "position_iterations": 64,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/Ground/GroundMesh": "static",
+    "/Scene/Support/SupportMesh": "static",
+    "/Scene/FootL/FootLMesh": "static",
+    "/Scene/FootR/FootRMesh": "static",
+    "/Scene/Link000/Link000Mesh": "link",
+    "/Scene/Link001/Link001Mesh": "link",
+    "/Scene/Link002/Link002Mesh": "link",
+    "/Scene/Link003/Link003Mesh": "link",
+    "/Scene/Link004/Link004Mesh": "link",
+    "/Scene/Link005/Link005Mesh": "link",
+    "/Scene/Link006/Link006Mesh": "link",
+    "/Scene/Link007/Link007Mesh": "link",
+    "/Scene/Link008/Link008Mesh": "link",
+    "/Scene/Link009/Link009Mesh": "link",
+    "/Scene/Link010/Link010Mesh": "link",
+    "/Scene/Link011/Link011Mesh": "link",
+    "/Scene/Link012/Link012Mesh": "link",
+    "/Scene/Link013/Link013Mesh": "link",
+    "/Scene/Link014/Link014Mesh": "link",
+    "/Scene/Link015/Link015Mesh": "link",
+    "/Scene/Link016/Link016Mesh": "link",
+    "/Scene/Link017/Link017Mesh": "link",
+    "/Scene/Link018/Link018Mesh": "link",
+    "/Scene/Link019/Link019Mesh": "link",
+    "/Scene/Link020/Link020Mesh": "link",
+    "/Scene/Link021/Link021Mesh": "link",
+    "/Scene/Link022/Link022Mesh": "link",
+    "/Scene/Link023/Link023Mesh": "link",
+    "/Scene/Link024/Link024Mesh": "link",
+    "/Scene/Link025/Link025Mesh": "link",
+    "/Scene/Link026/Link026Mesh": "link",
+    "/Scene/Link027/Link027Mesh": "link",
+    "/Scene/Link028/Link028Mesh": "link",
+    "/Scene/Link029/Link029Mesh": "link",
+    "/Scene/Link030/Link030Mesh": "link",
+    "/Scene/Link031/Link031Mesh": "link",
+    "/Scene/Link032/Link032Mesh": "link",
+    "/Scene/Link033/Link033Mesh": "link",
+    "/Scene/Link034/Link034Mesh": "link",
+    "/Scene/Link035/Link035Mesh": "link",
+    "/Scene/Link036/Link036Mesh": "link",
+    "/Scene/Link037/Link037Mesh": "link",
+    "/Scene/Link038/Link038Mesh": "link",
+    "/Scene/Link039/Link039Mesh": "link"
+  },
+  "adapter": "segmented_flexible",
+  "experimental": true,
+  "flexible_chains": {
+    "strand": {
+      "links": [
+        "/Scene/Link000",
+        "/Scene/Link001",
+        "/Scene/Link002",
+        "/Scene/Link003",
+        "/Scene/Link004",
+        "/Scene/Link005",
+        "/Scene/Link006",
+        "/Scene/Link007",
+        "/Scene/Link008",
+        "/Scene/Link009",
+        "/Scene/Link010",
+        "/Scene/Link011",
+        "/Scene/Link012",
+        "/Scene/Link013",
+        "/Scene/Link014",
+        "/Scene/Link015",
+        "/Scene/Link016",
+        "/Scene/Link017",
+        "/Scene/Link018",
+        "/Scene/Link019",
+        "/Scene/Link020",
+        "/Scene/Link021",
+        "/Scene/Link022",
+        "/Scene/Link023",
+        "/Scene/Link024",
+        "/Scene/Link025",
+        "/Scene/Link026",
+        "/Scene/Link027",
+        "/Scene/Link028",
+        "/Scene/Link029",
+        "/Scene/Link030",
+        "/Scene/Link031",
+        "/Scene/Link032",
+        "/Scene/Link033",
+        "/Scene/Link034",
+        "/Scene/Link035",
+        "/Scene/Link036",
+        "/Scene/Link037",
+        "/Scene/Link038",
+        "/Scene/Link039"
+      ],
+      "joints": [
+        {
+          "path": "/Scene/Joints/Joint000",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint001",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint002",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint003",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint004",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint005",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint006",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint007",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint008",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint009",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint010",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint011",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint012",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint013",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint014",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint015",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint016",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint017",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint018",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint019",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint020",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint021",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint022",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint023",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint024",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint025",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint026",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint027",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint028",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint029",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint030",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint031",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint032",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint033",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint034",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint035",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint036",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint037",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "path": "/Scene/Joints/Joint038",
+          "position0_m": [
+            0.01,
+            0,
+            0
+          ],
+          "position1_m": [
+            -0.01,
+            0,
+            0
+          ],
+          "rotation0_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ],
+          "rotation1_wxyz": [
+            1,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "angular_limits_rad": [
+        0,
+        1.7453292519943295,
+        1.7453292519943295
+      ],
+      "stiffness_nm_rad": [
+        0,
+        0.001,
+        0.001
+      ],
+      "damping_nms_rad": [
+        0,
+        0.0001,
+        0.0001
+      ],
+      "max_torque_nm": [
+        0.02,
+        0.02,
+        0.02
+      ],
+      "linear_damping_per_s": 0.02,
+      "angular_damping_per_s": 0.1
+    }
+  }
+}

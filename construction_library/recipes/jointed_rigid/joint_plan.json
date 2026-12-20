@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Hinge": 0.5,
+        "/Scene/Slide": 0.06
+      }
+    },
+    {
+      "duration_s": 1,
+      "targets": {}
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Hinge": 0,
+        "/Scene/Slide": 0
+      }
+    },
+    {
+      "duration_s": 1,
+      "targets": {}
+    }
+  ]
+}

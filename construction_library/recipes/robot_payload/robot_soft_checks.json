@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "reach_approach",
+      "motion": "approach",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_descend",
+      "motion": "descend",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_close",
+      "motion": "close",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_lift",
+      "motion": "lift",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_hold",
+      "motion": "hold",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_lower",
+      "motion": "lower",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_open",
+      "motion": "open",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    },
+    {
+      "id": "reach_retreat",
+      "motion": "retreat",
+      "max_position_error_m": 0.001,
+      "max_orientation_error_rad": 0.0174533,
+      "max_net_contact_force_n": 100,
+      "max_other_link_force_n": 1
+    }
+  ],
+  "scene_checks": {
+    "schema_version": 1,
+    "deformable_kind": "volume",
+    "joint_checks": [],
+    "deformable_checks": [
+      {
+        "id": "floor",
+        "body": "/Scene/SM_Payload",
+        "kind": "collision_minimum_z",
+        "plane_z_m": 0.1,
+        "tolerance_m": 0.001
+      },
+      {
+        "id": "quality",
+        "body": "/Scene/SM_Payload",
+        "kind": "tet_ratio",
+        "minimum_ratio": 0.05,
+        "maximum_ratio": 5
+      }
+    ],
+    "selection_checks": [
+      {
+        "id": "held",
+        "selection": "object",
+        "phase": 4,
+        "region": {
+          "min_m": [
+            -0.05,
+            -0.05,
+            0.2
+          ],
+          "max_m": [
+            0.05,
+            0.05,
+            0.34
+          ]
+        },
+        "duration_s": 0.5
+      },
+      {
+        "id": "released",
+        "selection": "object",
+        "phase": 7,
+        "region": {
+          "min_m": [
+            -0.05,
+            -0.05,
+            0.099
+          ],
+          "max_m": [
+            0.05,
+            0.05,
+            0.18
+          ]
+        },
+        "duration_s": 0.5
+      }
+    ],
+    "robot_penetration_maximum_m": 0.001
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "adapter": "volume_deformable_beta",
+  "bodies": {
+    "/Scene/Load": {
+      "enable_ccd": false,
+      "mass_kg": 0.5,
+      "position_iterations": 32,
+      "velocity_iterations": 8
+    }
+  },
+  "colliders": {
+    "/Scene/Ground/GroundMesh": "default",
+    "/Scene/Load/LoadMesh": "default"
+  },
+  "collision_profiles": {
+    "default": {
+      "approximation": "convexHull",
+      "contact_offset_m": 0.002,
+      "material": "contact",
+      "rest_offset_m": 0.001,
+      "sdf_resolution": null
+    }
+  },
+  "experimental": true,
+  "materials": {
+    "contact": {
+      "dynamic_friction": 0.5,
+      "friction_combine": "average",
+      "restitution": 0.0,
+      "restitution_combine": "average",
+      "static_friction": 0.6
+    }
+  },
+  "schema_version": 1,
+  "volume_bodies": {
+    "/Scene/SoftBlock": {
+      "contact_offset_m": 0.002,
+      "hex_resolution": 12,
+      "linear_damping_per_s": 0,
+      "mass_kg": 0.85,
+      "material": "foam",
+      "mesh": "/Scene/SoftBlock/SoftBlockMesh",
+      "position_iterations": 32,
+      "rest_offset_m": 0.001,
+      "self_collision": true,
+      "speculative_ccd": true
+    }
+  },
+  "volume_materials": {
+    "foam": {
+      "dynamic_friction": 0.5,
+      "elasticity_damping": 0,
+      "poissons_ratio": 0.3,
+      "youngs_modulus_pa": 50000
+    }
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "interaction.support_load",
+  "version": "0.0.0",
+  "kind": "interaction_capability",
+  "matches": {
+    "capability": "support_load"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Participating surfaces, loads, clearances and their contact behavior.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "composition_rules": [
+    "Capabilities describe required physical behavior involving objects, parts and sometimes robots. They are not policy skills or check-passed badges.",
+    "Multiple individually supported entries do not establish their coupled behavior.",
+    "Scene appearance, native functionality, and task/robot-dependent qualification have separate coverage records.",
+    "Liquid absorption, wet-cloth mechanics, arbitrary slicing and state-transition logic are not silently included in base cloth/fluid entries."
+  ],
+  "selection": "Choose one or more capabilities from required interactions, not object-name rules.",
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.rigid_payload_contact",
+    "recipe.surface_deformable_beta",
+    "recipe.pin_connection",
+    "foundation.runtime_evidence"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "general_implementation": {
+    "scope": "Support and load bearing",
+    "common_cases": [
+      "rigid contacts",
+      "deformable support"
+    ],
+    "obligations": [
+      "Actual contacts and relative motion; distinguish the intended support from hidden constraints or other supports"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/physics.py",
+      "src/embodied_studio/simulation/measurements/contact_observer.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.support_surface",
+    "object.rolling_body",
+    "object.soft_volume"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 0.5,
+      "targets": {}
+    },
+    {
+      "duration_s": 0.6,
+      "targets": {
+        "/Scene/Left": 0.019,
+        "/Scene/Right": -0.019
+      }
+    },
+    {
+      "duration_s": 0.5,
+      "targets": {}
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Lift": 0.12
+      }
+    },
+    {
+      "duration_s": 0.5,
+      "targets": {}
+    },
+    {
+      "duration_s": 0.6,
+      "targets": {
+        "/Scene/Left": 0,
+        "/Scene/Right": 0
+      }
+    },
+    {
+      "duration_s": 1.5,
+      "targets": {}
+    }
+  ],
+  "rigid_observations": {
+    "free_bodies": [
+      "/Scene/Payload"
+    ],
+    "contact_pairs": {
+      "left": [
+        "/Scene/LeftJaw",
+        "/Scene/Payload"
+      ],
+      "right": [
+        "/Scene/RightJaw",
+        "/Scene/Payload"
+      ]
+    }
+  }
+}

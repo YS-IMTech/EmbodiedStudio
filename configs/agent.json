@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "purpose": "Default authoring agent runtime for scene generation and both critics; deployment profiles override it",
+  "backend": "codex",
+  "model": "gpt/gpt-6-astra",
+  "effort": "high"
+}

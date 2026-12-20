@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 1,
+      "targets": {}
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Press": -0.03
+      }
+    },
+    {
+      "duration_s": 2,
+      "targets": {}
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Press": 0.03
+      }
+    },
+    {
+      "duration_s": 4,
+      "targets": {}
+    }
+  ],
+  "node_selections": {
+    "top": {
+      "body": "/Scene/Pad",
+      "initial_region": {
+        "min_m": [
+          -0.04,
+          -0.04,
+          0.1515
+        ],
+        "max_m": [
+          0.04,
+          0.04,
+          0.1525
+        ]
+      }
+    }
+  },
+  "penetration_pairs": {
+    "pad_plate": {
+      "body": "/Scene/Pad",
+      "collider": "/Scene/Plate/PlateMesh"
+    },
+    "pad_ground": {
+      "body": "/Scene/Pad",
+      "collider": "/Scene/Ground/GroundMesh"
+    }
+  }
+}

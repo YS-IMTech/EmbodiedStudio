@@ -1,0 +1,29 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.sheet_fold_correspondence",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "name": "Persistent sheet-layer correspondence",
+  "matches": {
+    "physical_type": "sheet_deformable",
+    "capability": "deform_manipulate",
+    "mechanism": "folded_layers"
+  },
+  "requires": [
+    "recipe.surface_deformable_beta",
+    "recipe.deformable_contact",
+    "object.sheet"
+  ],
+  "construction": [
+    "Read construction_library/guides/deformables/sheet-fold-measurement.md. Keep corresponding mesh nodes and consistent winding before modeling.",
+    "Folded_layers criteria measure retained material-point pairs, opposite normals and signed layer clearance, not just reduced area or nearby edges.",
+    "Use surface checks for a final snapshot, or initialize SheetFoldCorrespondence once in native task code and sample actual native nodes to monitor retention.",
+    "Reference-mesh symmetry, pairing tolerance and crease exclusion must match the actual mesh. Insufficient reference coverage is rejected.",
+    "Combine with native self-contact, support, grasp/release and task-specific legal history. This method supplies no motion and changes no nodes."
+  ],
+  "implementation_files": [
+    "src/embodied_studio/simulation/measurements/sheet_fold.py",
+    "src/embodied_studio/authoring/checks/physics/surface_checks.py"
+  ],
+  "qualification": "Measurement primitives do not prove physical actuation, support or legal task history."
+}

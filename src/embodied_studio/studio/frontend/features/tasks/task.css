@@ -1,0 +1,37 @@
+.task-grid { display:grid; gap:40px; }
+.task-side { border-left:1px solid var(--line); padding-left:24px; }
+.task-side button { width:100%; margin-top:12px; }
+.task-side label { font-size:10px; }
+.task-side p { margin-top:14px; }
+.task-goal { font-size:15px; line-height:1.85; color:#555; }
+.score-list { padding-left:20px; font-size:12px; color:#666; }
+.score-list li { padding:10px 0; border-bottom:1px solid var(--line); }
+.task-version { font-size:18px; }
+.review-state { font-size:11px; color:#999; }
+#task-setting-form { margin:22px 0; border-top:1px solid var(--line); padding-top:5px; }
+#task-setting-form>button { display:block; margin-left:auto; }
+
+.task-review-work { min-width: 0; }
+.task-review-work .task-goal, .task-review-work .score-summary { max-width: 76ch; }
+.task-review-work #task-quality-summary:not([hidden]) { padding: 0 0 16px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+#task-quality-summary > h3 { margin: 0 0 6px; }
+.task-review-work details { margin: 12px 0 0; padding: 10px 0 0; }
+.task-review-work .review-current-label { margin: 6px 0; }
+.task-review-work h2 { margin-bottom: 8px; }
+#task-review-content h3 { margin: 12px 0 5px; }
+#task-review-content .task-qualification { margin: 8px 0; }
+@media(min-width:901px) { .task-grid { grid-template-columns: minmax(0,1fr) minmax(230px,28%); align-items: start; } }
+@media(max-width:1100px) { .task-grid { grid-template-columns: minmax(0,1fr) 200px; gap: 25px; } }
+
+body[data-workflow="task"] .run-toolbar:has(#cancel-run[hidden]):has(#rerun[hidden]) { display: none; }
+#task-review-content .review-current-label.current { display: none; }
+#task-review-content:has(.task-qualification) .task-goal { margin-bottom: 10px; }
+#task-quality-summary:not([hidden]) ~ #task-review-content .task-qualification.passed { display: none; }
+
+@media(max-width:900px) {
+  .task-grid > .task-review-work, .task-grid > .task-side { display: contents; }
+  .task-grid { grid-template-columns: 1fr; }
+  #task-quality-summary { order: -3; }
+  .task-review-work > h2, #task-review-content { order: -2; }
+  .task-side > #task-review-panel { order: -1; }
+}

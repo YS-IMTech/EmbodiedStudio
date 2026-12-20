@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 1.0,
+      "targets": {}
+    },
+    {
+      "duration_s": 2.0,
+      "targets": {
+        "/Scene/Joints/Tilt": 1.92
+      }
+    },
+    {
+      "duration_s": 3.0,
+      "targets": {}
+    }
+  ],
+  "regions": {
+    "source": {
+      "min_m": [
+        -0.27,
+        -0.09,
+        0.295
+      ],
+      "max_m": [
+        -0.09,
+        0.09,
+        0.49
+      ]
+    },
+    "receiver": {
+      "min_m": [
+        -0.114,
+        -0.199,
+        0.048
+      ],
+      "max_m": [
+        0.414,
+        0.199,
+        0.16
+      ]
+    }
+  }
+}

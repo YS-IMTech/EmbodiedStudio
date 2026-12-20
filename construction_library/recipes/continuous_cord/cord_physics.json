@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "adapter": "deformable_contact_beta",
+  "experimental": true,
+  "deformable_kind": "volume",
+  "materials": {
+    "solid": {
+      "static_friction": 0.8,
+      "dynamic_friction": 0.7,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "solid": {
+      "approximation": "convexHull",
+      "material": "solid",
+      "contact_offset_m": 0.0008,
+      "rest_offset_m": 0.0002,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/SM_Mount": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    },
+    "/Scene/SM_LeftJaw": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    },
+    "/Scene/SM_RightJaw": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    },
+    "/Scene/SM_Tray": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 0,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/SM_Ground/GroundMesh": "solid",
+    "/Scene/SM_Mount/MountMesh": "solid",
+    "/Scene/SM_LeftJaw/LeftJawMesh": "solid",
+    "/Scene/SM_RightJaw/RightJawMesh": "solid",
+    "/Scene/SM_Tray/TrayMesh": "solid"
+  },
+  "articulations": {
+    "/Scene/SM_Mount": {
+      "self_collision": false
+    }
+  },
+  "joints": {
+    "/Scene/Fixed": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/SM_Mount",
+      "position0_m": [
+        0,
+        0.23,
+        0.18
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/Left": {
+      "kind": "prismatic",
+      "body0": "/Scene/SM_Mount",
+      "body1": "/Scene/SM_LeftJaw",
+      "position0_m": [
+        -0.0165,
+        -0.23,
+        0.14900000000000002
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        0,
+        0.01
+      ],
+      "drive": {
+        "stiffness": 1500,
+        "damping": 20,
+        "max_effort": 10,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Right": {
+      "kind": "prismatic",
+      "body0": "/Scene/SM_Mount",
+      "body1": "/Scene/SM_RightJaw",
+      "position0_m": [
+        0.0165,
+        -0.23,
+        0.14900000000000002
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        -0.01,
+        0
+      ],
+      "drive": {
+        "stiffness": 1500,
+        "damping": 20,
+        "max_effort": 10,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Lower": {
+      "kind": "prismatic",
+      "body0": "/Scene/SM_Mount",
+      "body1": "/Scene/SM_Tray",
+      "position0_m": [
+        0,
+        -0.23,
+        0.135
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "Y",
+      "limits": [
+        0,
+        0.4
+      ],
+      "drive": {
+        "stiffness": 1500,
+        "damping": 20,
+        "max_effort": 10,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    }
+  },
+  "volume_materials": {
+    "cord": {
+      "youngs_modulus_pa": 300000,
+      "poissons_ratio": 0.3,
+      "dynamic_friction": 0.8,
+      "elasticity_damping": 0
+    }
+  },
+  "volume_bodies": {
+    "/Scene/SM_Cord": {
+      "mesh": "/Scene/SM_Cord/CordMesh",
+      "material": "cord",
+      "mass_kg": 0.025,
+      "contact_offset_m": 0.0008,
+      "rest_offset_m": 0.0002,
+      "position_iterations": 64,
+      "self_collision": true,
+      "speculative_ccd": true,
+      "hex_resolution": 96,
+      "linear_damping_per_s": 0,
+      "collision_mesh": {
+        "remeshing_resolution": 128,
+        "target_triangle_count": 2000,
+        "force_conforming": false
+      }
+    }
+  }
+}

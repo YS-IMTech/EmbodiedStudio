@@ -1,0 +1,56 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.pin_connection",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "rigid",
+    "capability": "connect_separate",
+    "mechanism": "pin_through_open_socket"
+  },
+  "requires": [
+    "recipe.rigid_openings",
+    "recipe.rigid_payload_contact",
+    "interaction.insert_thread",
+    "interaction.connect_separate"
+  ],
+  "name": "Physical pin insertion, load support and withdrawal",
+  "applicability": [
+    "A finite-force prismatic pin passes through a free open socket. A lowering tray exposes real pin support; withdrawal removes that support.",
+    "Guides are visible physical geometry, not joints or attachments on the free socket. Adapt them to the intended mechanism; this example is not arbitrary peg-in-hole robotics."
+  ],
+  "construction": [
+    "Build separate closed pin, open frame, supporting tray and guide geometry in Blender. Keep holes open in the collision representation.",
+    "Declare only the mounting structure and actuated parts in the articulation. Observe the socket as a disconnected rigid body.",
+    "Use studio_configure_mechanism, studio_probe_mechanism and studio_check_rigid_interaction. Preserve failed attempts and derive regions from the actual input-specific geometry."
+  ],
+  "physics_guidance": [
+    "The example uses explicit discrete contact, 480 Hz, 64/8 articulation iterations and finite 30 N drive limits; these are not universal defaults.",
+    "Check both initial and swept clearance of moving supports against fixed guides. Prevent uncontrolled socket tipping using appropriate physical guide faces, without adding hidden socket constraints.",
+    "Correct fixed-root placement and effective iteration settings are required. This recipe does not enable contact-last ordering."
+  ],
+  "checks": [
+    "Require inserted and withdrawn joint positions and velocities, socket bounds while held and released, nonzero pin/socket support force after the tray lowers, and zero pin/socket force after withdrawal.",
+    "Verify that the lowered support is physically clear and retain views of the interaction. Change inspection cameras if guide walls occlude the socket.",
+    "Native position tracking plus contact measurements do not by themselves certify arbitrary-surface penetration or robot reachability."
+  ],
+  "limitations": [
+    "Example fixture, not an autonomous construction result, robot insertion policy or formal qualification.",
+    "Sparse guides can allow tipping, jamming or escape.",
+    "Guide walls occlude part of the socket from the default oblique camera; use additional views for appearance inspection."
+  ],
+  "source_files": {
+    "pin_connection_blender.py": {
+      "path": "recipes/pin_connection/pin_connection_blender.py"
+    },
+    "pin_connection_physics.json": {
+      "path": "recipes/pin_connection/pin_connection_physics.json"
+    },
+    "pin_connection_plan.json": {
+      "path": "recipes/pin_connection/pin_connection_plan.json"
+    },
+    "pin_connection_checks.json": {
+      "path": "recipes/pin_connection/pin_connection_checks.json"
+    }
+  }
+}

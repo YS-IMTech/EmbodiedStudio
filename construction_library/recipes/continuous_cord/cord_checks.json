@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "deformable_kind": "volume",
+  "deformable_checks": [
+    {
+      "id": "floor",
+      "body": "/Scene/SM_Cord",
+      "kind": "collision_minimum_z",
+      "plane_z_m": 0,
+      "tolerance_m": 0.001
+    },
+    {
+      "id": "quality",
+      "body": "/Scene/SM_Cord",
+      "kind": "tet_ratio",
+      "minimum_ratio": 0.05,
+      "maximum_ratio": 5
+    },
+    {
+      "id": "settled",
+      "body": "/Scene/SM_Cord",
+      "kind": "settled_positions",
+      "region": {
+        "min_m": [
+          -0.35,
+          -0.3,
+          -0.001
+        ],
+        "max_m": [
+          0.35,
+          0.6,
+          0.02
+        ]
+      },
+      "duration_s": 0.5,
+      "max_node_span_m": 0.001,
+      "max_centroid_span_m": 0.0005
+    }
+  ],
+  "joint_checks": [
+    {
+      "id": "Leftclosed",
+      "joint": "/Scene/Left",
+      "phase": 2,
+      "target": 0.006,
+      "tolerance": 0.002,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    },
+    {
+      "id": "Rightclosed",
+      "joint": "/Scene/Right",
+      "phase": 2,
+      "target": -0.006,
+      "tolerance": 0.002,
+      "max_speed": 0.01,
+      "duration_s": 0.5
+    }
+  ],
+  "selection_checks": [
+    {
+      "id": "held",
+      "selection": "center",
+      "phase": 2,
+      "region": {
+        "min_m": [
+          -0.02,
+          -0.03,
+          0.31
+        ],
+        "max_m": [
+          0.02,
+          0.03,
+          0.345
+        ]
+      },
+      "duration_s": 0.5
+    },
+    {
+      "id": "bent",
+      "selection": "end",
+      "phase": 2,
+      "region": {
+        "min_m": [
+          -0.15,
+          -0.02,
+          0.05
+        ],
+        "max_m": [
+          0.15,
+          0.16,
+          0.318
+        ]
+      },
+      "duration_s": 0.5
+    },
+    {
+      "id": "released",
+      "selection": "center",
+      "phase": 4,
+      "region": {
+        "min_m": [
+          -0.35,
+          -0.3,
+          -0.001
+        ],
+        "max_m": [
+          0.35,
+          0.6,
+          0.02
+        ]
+      },
+      "duration_s": 0.5
+    }
+  ],
+  "penetration_checks": [
+    {
+      "id": "left",
+      "pair": "left",
+      "maximum_depth_m": 0.001
+    },
+    {
+      "id": "right",
+      "pair": "right",
+      "maximum_depth_m": 0.001
+    },
+    {
+      "id": "ground",
+      "pair": "ground",
+      "maximum_depth_m": 0.001
+    }
+  ]
+}

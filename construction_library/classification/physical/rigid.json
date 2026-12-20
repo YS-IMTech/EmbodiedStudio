@@ -1,0 +1,73 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "physics.rigid",
+  "version": "0.0.0",
+  "kind": "physical_type",
+  "matches": {
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Components that retain their shape; motion mode and attachments are separate settings.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "selection": {
+    "owner": "Scene Agent",
+    "basis": "Input, required behavior, geometry, component structure and intended use.",
+    "object_name_dispatch": false,
+    "scope": "Choose per component; composite objects can involve several physical types."
+  },
+  "classification_rules": [
+    "Articulated objects compose rigid parts plus joints; they are not required to be a sixth basic material type or a single native articulation.",
+    "Static/dynamic/kinematic motion, dimensions, material assumptions and initial state are separate axes.",
+    "Towels, sheets, shirts and trousers may share a surface-deformation representation while requiring distinct topology and structural construction.",
+    "The five physics and ten interaction families are the implementation scope; coverage does not qualify every cross-product."
+  ],
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.rigid_openings",
+    "recipe.jointed_rigid",
+    "recipe.rigid_payload_contact",
+    "recipe.rigid_rotation",
+    "foundation.runtime_evidence"
+  ],
+  "related_entry_policy": "Optional references, not automatic defaults or proof for this entire family.",
+  "general_implementation": {
+    "scope": "Rigid bodies, solid objects, hollow containers and articulated assemblies",
+    "common_cases": [
+      "solid bodies",
+      "open cavities and through holes",
+      "handles",
+      "hinged lids and sliding drawers"
+    ],
+    "obligations": [
+      "mass/inertia and material",
+      "collision representation preserving functional openings",
+      "joint frames, limits and drives",
+      "state, reset and serialization"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/tasks/rigid_scene.py",
+      "src/embodied_studio/simulation/physics/physics.py",
+      "src/embodied_studio/simulation/physics/articulation/mechanism.py",
+      "src/embodied_studio/simulation/physics/rigid/rigid_interaction.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.support_surface",
+    "object.open_container",
+    "object.rolling_body",
+    "object.articulated_opening",
+    "object.spring_clamp",
+    "object.physical_connector"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "initial_motion": {
+    "configuration": "Optional body initial_linear_velocity_m_s and initial_angular_velocity_rad_s, three finite components; omitted means zero.",
+    "behavior": "Authored once before native initialization. No task-time velocity override or scripted trajectory. The tensor reset preserves native pose and velocity.",
+    "documentation": "construction_library/guides/physics/initial-motion.md",
+    "source": "https://openusd.org/release/api/class_usd_physics_rigid_body_a_p_i.html"
+  }
+}

@@ -1,0 +1,35 @@
+# Studio environment (runtime/control-env): Studio, its worker, the CLI and the local model service.
+# Isaac Sim runs in its own environment (requirements/simulator.txt).
+numpy==2.3.5
+PyYAML==6.0.2
+Pillow==12.3.0
+websockets==15.0.1
+msgpack==1.2.3
+msgpack-numpy==0.4.8
+pydantic==2.11.10
+# Resolved transport/schema dependencies from the clean Linux installation.
+annotated-types==0.8.0
+attrs==26.1.0
+jsonschema-specifications==2025.9.1
+pydantic_core==2.33.2
+referencing==0.37.0
+rpds-py==2026.9.1
+typing-inspection==0.4.4
+typing_extensions==4.16.0
+# Structured-output validation of the authoring agent runtime and model services.
+jsonschema==4.26.0
+# System credential storage for keys entered in Studio (keyring), with its Linux dependencies.
+keyring==25.7.0
+SecretStorage==3.5.0
+jeepney==0.9.0
+cryptography==51.0.0
+cffi==2.1.1
+pycparser==3.12
+jaraco.classes==3.4.0
+jaraco.context==6.1.2
+jaraco.functools==4.6.0
+more-itertools==11.2.1
+importlib_metadata==10.2.0
+zipp==4.1.2
+backports.tarfile==1.2.0
+lazy-importer==0.1.0

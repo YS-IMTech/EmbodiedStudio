@@ -1,0 +1,55 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.robot_soft_payload",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "volume_deformable",
+    "capability": "grasp_release",
+    "mechanism": "robot_soft_contact"
+  },
+  "requires": [
+    "recipe.robot_payload",
+    "physics.volume_deformable",
+    "interaction.grasp_release"
+  ],
+  "name": "Actual ARX deformable grasp, hold and release",
+  "applicability": [
+    "Input-specific compliant volumes within ARX reach and aperture. The included orange foam block is a diagnostic example, not a fixed object template."
+  ],
+  "construction": [
+    "Create the requested geometry/material/layout with Blender; keep a visible robot support and free deformable body.",
+    "Configure the native volume, use studio_probe_robot with explicit differential-IK motions and scene_observation persistent node selections.",
+    "Select task-relevant robot links for native convex node-intrusion measurement. Check actual held/released behavior and material quality."
+  ],
+  "physics_guidance": [
+    "Preserve native finite-effort robot control; no attachments, node writes, pose writes or joint-state writes after reset.",
+    "The example is a 50 mm, 25 g, 250 kPa block at 960 Hz. Adapt dimensions, grasp aperture, material and timestep to the actual input, then recheck.",
+    "Rigid-contact tensor force zeros do not establish absence of deformable reaction forces."
+  ],
+  "checks": [
+    "Check commanded target tracking, persistent held/released node groups, floor clearance, tetrahedral quality and selected link intrusion.",
+    "Use studio_check_robot scene_checks and an independent reload with the same plan and criteria.",
+    "Native collision hull vertices are retained; cooked nonplanar polygons are retriangulated as their identical convex vertex hull."
+  ],
+  "limitations": [
+    "Example diagnostic only, not an autonomous build, policy result, formal suite or task certificate.",
+    "This example checks link7/link8 intrusion, not every robot link or continuous triangle crossing.",
+    "Differential IK has no collision avoidance. Native saved-task EEF planning uses a geometry snapshot taken at planning time; it does not predict later soft-body motion.",
+    "Materials are example values, not calibrated physical foam."
+  ],
+  "source_files": {
+    "robot_soft_blender.py": {
+      "path": "recipes/robot_payload/robot_soft_blender.py"
+    },
+    "robot_soft_physics.json": {
+      "path": "recipes/robot_payload/robot_soft_physics.json"
+    },
+    "robot_soft_plan.json": {
+      "path": "recipes/robot_payload/robot_soft_plan.json"
+    },
+    "robot_soft_checks.json": {
+      "path": "recipes/robot_payload/robot_soft_checks.json"
+    }
+  }
+}

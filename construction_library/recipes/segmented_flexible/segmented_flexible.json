@@ -1,0 +1,59 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.segmented_flexible",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "slender_flexible",
+    "mechanism": "passive_chain"
+  },
+  "requires": [
+    "physics.slender_flexible",
+    "interaction.deform_manipulate",
+    "interaction.support_load",
+    "content.construction_recipes"
+  ],
+  "name": "Blender segments, finite D6 springs and native connectivity/contact checks",
+  "applicability": [
+    "Optional discrete approximation of free open flexible strands; not a calibrated continuum rod.",
+    "Create input-specific geometry and materials. Example capsules, length and support shape do not restrict new inputs."
+  ],
+  "construction": [
+    "Each link is a separate rigid assembly with one convex mesh collider. Apply Blender scale before export.",
+    "Place matching local joint frames at each consecutive pair. The tool rejects inconsistent zero frames instead of snapping parts together.",
+    "Choose segment length, radius and collision margins for the requested curvature and interacting objects."
+  ],
+  "physics_guidance": [
+    "Read construction_library/guides/deformables/slender-authoring.md. Explicit SI spring/damping/torque parameters; no infinite drives or post-reset pose writes.",
+    "Translations are constrained. Angular axes use declared symmetric limits and finite resistance; neighboring collisions disabled, nonneighbor contacts active.",
+    "When both swing axes are free, Y/Z gains and torque limits must match the installed D6 requirements.",
+    "Geometry, discretization, material response and timestep must be rechecked for each use. Do not copy example coefficients as calibrated rope.",
+    "These examples set enable_ccd: false; verify discrete contacts at the selected timestep. Isaac Sim 5.1 GPU physics ignores sweep CCD requests, so native probes run a rigid scene that requests CCD on CPU PhysX."
+  ],
+  "checks": [
+    "Call studio_configure_slender, studio_probe_slender, studio_check_slender. Use the slender construction-plan checker.",
+    "Recompute anchor gaps from actual native poses; inspect bending, full segment bounds, support regions and final-window speeds.",
+    "A strand can look settled at the end yet cross the floor on impact at 240 Hz; do not check only final positions.",
+    "Independent reload is required. Passive draping is not robot gripping, knots or threading.",
+    "The example runs 5 s at 960 Hz with floor, gap, bend, settling and support checks; that is not a default timestep or general qualification."
+  ],
+  "limitations": [
+    "No continuum axial stretch, fiber torsion calibration, plasticity, breakage, closed loops or anchored endpoints.",
+    "No clamp, knot, threading, mixed cloth contact or robot qualification.",
+    "Example criteria are not user-approved formal-suite or benchmark thresholds."
+  ],
+  "source_files": {
+    "strand_example.py": {
+      "path": "recipes/segmented_flexible/strand_example.py"
+    },
+    "strand_example.json": {
+      "path": "recipes/segmented_flexible/strand_example.json"
+    },
+    "strand_checks.json": {
+      "path": "recipes/segmented_flexible/strand_checks.json"
+    }
+  },
+  "references": [
+    "https://docs.omniverse.nvidia.com/kit/docs/omni_physics/107.3/dev_guide/rigid_bodies_articulations/joints.html"
+  ]
+}

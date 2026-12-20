@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "robot": "arx_x5",
+  "base_pose": [
+    0,
+    -0.38,
+    0.1,
+    0.7071067811865476,
+    0,
+    0,
+    0.7071067811865476
+  ],
+  "initial_joints": {
+    "joint1": 0.0,
+    "joint2": 0.0,
+    "joint3": 0.0,
+    "joint4": 0.0,
+    "joint5": 0.0,
+    "joint6": 0.0,
+    "joint7": 0.044,
+    "joint8": 0.044
+  },
+  "settle_steps": 60,
+  "max_motion_steps": 2000,
+  "motions": [
+    {
+      "name": "approach",
+      "flange_pose": [
+        0,
+        0,
+        0.3761,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 2,
+      "gripper_position_m": 0.044
+    },
+    {
+      "name": "descend",
+      "flange_pose": [
+        0,
+        0,
+        0.2761,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 2,
+      "gripper_position_m": 0.044
+    },
+    {
+      "name": "close",
+      "flange_pose": [
+        0,
+        0,
+        0.2761,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 1,
+      "gripper_position_m": 0
+    },
+    {
+      "name": "lift",
+      "flange_pose": [
+        0,
+        0,
+        0.4261,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 2,
+      "gripper_position_m": 0
+    },
+    {
+      "name": "hold",
+      "flange_pose": [
+        0,
+        0,
+        0.4261,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 1,
+      "gripper_position_m": 0
+    },
+    {
+      "name": "lower",
+      "flange_pose": [
+        0,
+        0,
+        0.2761,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 2,
+      "gripper_position_m": 0
+    },
+    {
+      "name": "open",
+      "flange_pose": [
+        0,
+        0,
+        0.2761,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 1,
+      "gripper_position_m": 0.044
+    },
+    {
+      "name": "retreat",
+      "flange_pose": [
+        0,
+        0,
+        0.3761,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ],
+      "controller": "differential_ik",
+      "duration_s": 2,
+      "gripper_position_m": 0.044
+    }
+  ],
+  "payload": "/Scene/SM_Payload"
+}

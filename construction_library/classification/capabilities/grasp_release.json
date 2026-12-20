@@ -1,0 +1,51 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "interaction.grasp_release",
+  "version": "0.0.0",
+  "kind": "interaction_capability",
+  "matches": {
+    "capability": "grasp_release"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "An object/robot/gripper interaction requirement; grasping is physical contact by default, with no automatic grasp assistance or task-solving policy.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "composition_rules": [
+    "Capabilities describe required physical behavior involving objects, parts and sometimes robots. They are not policy skills or check-passed badges.",
+    "Multiple individually supported entries do not establish their coupled behavior.",
+    "Scene appearance, native functionality, and task/robot-dependent qualification have separate coverage records.",
+    "Liquid absorption, wet-cloth mechanics, arbitrary slicing and state-transition logic are not silently included in base cloth/fluid entries."
+  ],
+  "selection": "Choose one or more capabilities from required interactions, not object-name rules.",
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.rigid_payload_contact",
+    "recipe.deformable_contact",
+    "foundation.runtime_evidence"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "grasp_policy": "Physical contact grasping only; there is no grasp assistance or attachment fallback. Native robot grasping is not qualified by this entry.",
+  "general_implementation": {
+    "scope": "Grasp and release",
+    "common_cases": [
+      "rigid objects",
+      "applicable deformable objects"
+    ],
+    "obligations": [
+      "Contact-held retention, motion and release; no implicit attachment substitute"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/rigid/rigid_interaction.py",
+      "src/embodied_studio/simulation/physics/articulation/contact.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.spring_clamp",
+    "object.sheet",
+    "object.flexible_strand",
+    "object.soft_volume"
+  ]
+}

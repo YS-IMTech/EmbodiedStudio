@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "adapter": "jointed_rigid",
+  "experimental": true,
+  "materials": {
+    "solid": {
+      "static_friction": 0.8,
+      "dynamic_friction": 0.6,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "solid": {
+      "approximation": "convexHull",
+      "material": "solid",
+      "contact_offset_m": 0.001,
+      "rest_offset_m": 0,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/Mount": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/Carrier": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/LeftJaw": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/RightJaw": {
+      "mass_kg": 0.15,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    },
+    "/Scene/Payload": {
+      "mass_kg": 0.08,
+      "position_iterations": 64,
+      "velocity_iterations": 8,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/Mount/Mesh_001": "solid",
+    "/Scene/Payload/Mesh_005": "solid",
+    "/Scene/RightJaw/Mesh_004": "solid",
+    "/Scene/Ground/Mesh": "solid",
+    "/Scene/LeftJaw/Mesh_003": "solid",
+    "/Scene/Carrier/Mesh_002": "solid"
+  },
+  "articulations": {
+    "/Scene/Mount": {
+      "self_collision": false
+    }
+  },
+  "joints": {
+    "/Scene/MountJoint": {
+      "kind": "fixed",
+      "body0": null,
+      "body1": "/Scene/Mount",
+      "position0_m": [
+        0,
+        0.12,
+        0.08
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false
+    },
+    "/Scene/Lift": {
+      "kind": "prismatic",
+      "body0": "/Scene/Mount",
+      "body1": "/Scene/Carrier",
+      "position0_m": [
+        0,
+        -0.045,
+        -0.045
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "Z",
+      "limits": [
+        0,
+        0.18
+      ],
+      "drive": {
+        "stiffness": 4000,
+        "damping": 40,
+        "max_effort": 50,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Left": {
+      "kind": "prismatic",
+      "body0": "/Scene/Carrier",
+      "body1": "/Scene/LeftJaw",
+      "position0_m": [
+        -0.05,
+        -0.075,
+        -0.0030000000000000027
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        0,
+        0.026
+      ],
+      "drive": {
+        "stiffness": 2000,
+        "damping": 20,
+        "max_effort": 20,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    },
+    "/Scene/Right": {
+      "kind": "prismatic",
+      "body0": "/Scene/Carrier",
+      "body1": "/Scene/RightJaw",
+      "position0_m": [
+        0.05,
+        -0.075,
+        -0.0030000000000000027
+      ],
+      "position1_m": [
+        0,
+        0,
+        0
+      ],
+      "rotation0_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "rotation1_wxyz": [
+        1,
+        0,
+        0,
+        0
+      ],
+      "collision_enabled": false,
+      "axis": "X",
+      "limits": [
+        -0.026,
+        0
+      ],
+      "drive": {
+        "stiffness": 2000,
+        "damping": 20,
+        "max_effort": 20,
+        "target_position": 0,
+        "target_velocity": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.volume_compression",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "volume_deformable",
+    "capability": "deform_manipulate",
+    "mechanism": "finite_force_compression_recovery"
+  },
+  "requires": [
+    "recipe.volume_deformable_beta",
+    "recipe.deformable_contact",
+    "interaction.support_load",
+    "interaction.deform_manipulate"
+  ],
+  "name": "Finite-force volumetric compression and recovery",
+  "applicability": [
+    "Input-specific volumetric pads with an actuated rigid plate; this is an example mechanism, not calibrated foam or a robot result.",
+    "Adapt object geometry/materials freely. Recompute joint frames, selection regions, mass, stiffness, mesh resolution and contact clearance for the requested scene."
+  ],
+  "construction": [
+    "Make a closed triangulated Blender body, rigid plate and mounting geometry. Keep editable sources and actual surface topology.",
+    "Use deformable_contact_beta with deformable_kind: volume and finite-force joint configuration. Never attach the soft body to the plate or write nodes to create compression.",
+    "Select initial top nodes once, press and hold, raise the plate and observe the same nodes recovering. Use studio_configure_contact, studio_probe_contact and studio_check_contact."
+  ],
+  "physics_guidance": [
+    "Explicit parameters and units are in the example configuration. They are feasibility inputs, not universal material defaults.",
+    "World-fixed support geometry must leave rest-offset clearance: the example Mount (414 mm tall, centred at z = 0.21 m) ends 3 mm above the ground, more than its two 1 mm rest offsets.",
+    "Reported native velocity and position-derived motion can disagree under conflicting constraints. Keep both diagnostics, repair the physical setup and rerun; do not ignore a failing velocity test.",
+    "Isaac Sim 5.1 GPU execution ignores sweep CCD requests, so these examples set enable_ccd: false. Native probes reject ignored CCD requests; verify discrete contacts at the selected timestep.",
+    "World-mounted articulation RootAPI belongs on its world fixed joint. The common adapter applies the largest connected-link solver iteration request at the articulation root and records effective USD settings.",
+    "The example uses a hexagonal pad and 32/0 rigid solver iterations (position/velocity); 32/8 and 64/32 do not meet its pressed-joint velocity check. More velocity iterations do not always improve TGS contacts; examine actual position motion and reported velocity.",
+    "PhysX 107.3 documents D6/TGS velocity-iteration limitations: https://docs.omniverse.nvidia.com/kit/docs/omni_physics/107.3/dev_guide/guides/current_limitations.html . This is tuning guidance, not proof that zero is best for every scene.",
+    "Read construction_library/guides/physics/contact-authoring.md for penetration_pairs/penetration_checks. The example observes volume collision nodes against native cooked plate and ground geometry at every physics step; visible meshes never substitute."
+  ],
+  "checks": [
+    "Verify the same selected nodes move into the requested compressed region, then return into the recovery region after unloading.",
+    "Check tetrahedron orientation/volume bounds and collision-surface floor clearance independently of visible deformation.",
+    "Use the static-settling bound only within its centimetre-scale example scope: final 0.5 s node excursion at most 1 mm and centroid excursion at most 0.5 mm; retain velocities.",
+    "The plate must also reach and hold its raised target. Its configured effort is not a measured contact-force certificate."
+  ],
+  "limitations": [
+    "No robot manipulation, calibrated fabric/foam or formal qualification.",
+    "Recovery is measured against explicitly declared regions; it does not establish real-material hysteresis, energy dissipation or fatigue.",
+    "This example does not certify penetration against arbitrary contact surfaces.",
+    "Node-in-convex checks do not prove continuous collision, triangle crossing, self-contact or full compound-union penetration depth. The example 1 mm depth bound is example-specific, not a universal benchmark threshold."
+  ],
+  "source_files": {
+    "volume_compression_blender.py": {
+      "path": "recipes/volume_deformable/volume_compression_blender.py"
+    },
+    "volume_compression_physics.json": {
+      "path": "recipes/volume_deformable/volume_compression_physics.json"
+    },
+    "volume_compression_plan.json": {
+      "path": "recipes/volume_deformable/volume_compression_plan.json"
+    },
+    "volume_compression_checks.json": {
+      "path": "recipes/volume_deformable/volume_compression_checks.json"
+    }
+  }
+}

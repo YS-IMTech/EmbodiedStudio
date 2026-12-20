@@ -1,0 +1,697 @@
+{
+  "document_type": "construction-library-index",
+  "version": "0.0.0",
+  "scope": "Common five-physics/ten-interaction methods with basic construction readiness. Full user goals and scoring remain; complete operation sequences are not default build gates.",
+  "entries": [
+    {
+      "id": "content.classification_index",
+      "version": "0.0.0",
+      "kind": "content_group",
+      "matches": {
+        "content_group": "classification_index"
+      },
+      "requires": [],
+      "path": "classification/contents/classification_index.json"
+    },
+    {
+      "id": "content.construction_recipes",
+      "version": "0.0.0",
+      "kind": "content_group",
+      "matches": {
+        "content_group": "construction_recipes"
+      },
+      "requires": [],
+      "path": "classification/contents/construction_recipes.json"
+    },
+    {
+      "id": "foundation.functional_readiness",
+      "version": "0.0.0",
+      "kind": "functional_check",
+      "matches": {
+        "stage": "before_validation"
+      },
+      "requires": [],
+      "path": "foundation/functional_readiness.json"
+    },
+    {
+      "id": "foundation.runtime_evidence",
+      "version": "0.0.0",
+      "kind": "implementation_evidence",
+      "matches": {
+        "stage": "before_modeling",
+        "runtime": "isaacsim_5_1"
+      },
+      "requires": [],
+      "path": "foundation/runtime_evidence.json"
+    },
+    {
+      "id": "foundation.workflow",
+      "version": "0.0.0",
+      "kind": "construction_workflow",
+      "matches": {
+        "stage": "before_modeling"
+      },
+      "requires": [
+        "content.construction_recipes",
+        "foundation.functional_readiness"
+      ],
+      "path": "foundation/workflow.json"
+    },
+    {
+      "id": "interaction.clamp_release",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "clamp_release"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/clamp_release.json"
+    },
+    {
+      "id": "interaction.connect_separate",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "connect_separate"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/connect_separate.json"
+    },
+    {
+      "id": "interaction.contain",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "contain"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/contain.json"
+    },
+    {
+      "id": "interaction.deform_manipulate",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "deform_manipulate"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/deform_manipulate.json"
+    },
+    {
+      "id": "interaction.fluid_transfer",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "fluid_transfer"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/fluid_transfer.json"
+    },
+    {
+      "id": "interaction.grasp_release",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "grasp_release"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/grasp_release.json"
+    },
+    {
+      "id": "interaction.insert_thread",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "insert_thread"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/insert_thread.json"
+    },
+    {
+      "id": "interaction.open_actuate",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "open_actuate"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/open_actuate.json"
+    },
+    {
+      "id": "interaction.slide_roll",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "slide_roll"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/slide_roll.json"
+    },
+    {
+      "id": "interaction.support_load",
+      "version": "0.0.0",
+      "kind": "interaction_capability",
+      "matches": {
+        "capability": "support_load"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/capabilities/support_load.json"
+    },
+    {
+      "id": "object.articulated_opening",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "articulated_opening",
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.rigid",
+        "recipe.jointed_rigid"
+      ],
+      "path": "objects/articulated_opening.json"
+    },
+    {
+      "id": "object.flexible_strand",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "flexible_strand",
+        "physical_type": "slender_flexible"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.slender_flexible",
+        "recipe.segmented_flexible"
+      ],
+      "path": "objects/flexible_strand.json"
+    },
+    {
+      "id": "object.liquid_population",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "liquid_population",
+        "physical_type": "liquid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.liquid",
+        "recipe.pbd_liquid",
+        "recipe.actuated_liquid"
+      ],
+      "path": "objects/liquid_population.json"
+    },
+    {
+      "id": "object.open_container",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "open_container",
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.rigid",
+        "recipe.rigid_openings",
+        "recipe.pbd_liquid"
+      ],
+      "path": "objects/open_container.json"
+    },
+    {
+      "id": "object.physical_connector",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "physical_connector",
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.rigid",
+        "recipe.pin_connection"
+      ],
+      "path": "objects/physical_connector.json"
+    },
+    {
+      "id": "object.rolling_body",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "rolling_body",
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.rigid",
+        "recipe.rigid_payload_contact"
+      ],
+      "path": "objects/rolling_body.json"
+    },
+    {
+      "id": "object.sheet",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "sheet",
+        "physical_type": "sheet_deformable"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.sheet_deformable",
+        "recipe.surface_deformable_beta",
+        "recipe.deformable_contact"
+      ],
+      "path": "objects/sheet.json"
+    },
+    {
+      "id": "object.soft_volume",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "soft_volume",
+        "physical_type": "volume_deformable"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.volume_deformable",
+        "recipe.volume_deformable_beta",
+        "recipe.volume_compression"
+      ],
+      "path": "objects/soft_volume.json"
+    },
+    {
+      "id": "object.spring_clamp",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "spring_clamp",
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.rigid",
+        "recipe.jointed_rigid",
+        "recipe.deformable_contact"
+      ],
+      "path": "objects/spring_clamp.json"
+    },
+    {
+      "id": "object.support_surface",
+      "version": "0.0.0",
+      "kind": "object_structure",
+      "matches": {
+        "structure": "support_surface",
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "foundation.workflow",
+        "physics.rigid",
+        "recipe.rigid_openings"
+      ],
+      "path": "objects/support_surface.json"
+    },
+    {
+      "id": "physics.liquid",
+      "version": "0.0.0",
+      "kind": "physical_type",
+      "matches": {
+        "physical_type": "liquid"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/physical/liquid.json"
+    },
+    {
+      "id": "physics.rigid",
+      "version": "0.0.0",
+      "kind": "physical_type",
+      "matches": {
+        "physical_type": "rigid"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/physical/rigid.json"
+    },
+    {
+      "id": "physics.sheet_deformable",
+      "version": "0.0.0",
+      "kind": "physical_type",
+      "matches": {
+        "physical_type": "sheet_deformable"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/physical/sheet_deformable.json"
+    },
+    {
+      "id": "physics.slender_flexible",
+      "version": "0.0.0",
+      "kind": "physical_type",
+      "matches": {
+        "physical_type": "slender_flexible"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/physical/slender_flexible.json"
+    },
+    {
+      "id": "physics.volume_deformable",
+      "version": "0.0.0",
+      "kind": "physical_type",
+      "matches": {
+        "physical_type": "volume_deformable"
+      },
+      "requires": [
+        "content.classification_index"
+      ],
+      "path": "classification/physical/volume_deformable.json"
+    },
+    {
+      "id": "recipe.actuated_liquid",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "liquid",
+        "capability": "fluid_transfer",
+        "mechanism": "finite_force_vessel_transfer"
+      },
+      "requires": [
+        "recipe.pbd_liquid",
+        "recipe.jointed_rigid",
+        "interaction.fluid_transfer"
+      ],
+      "path": "recipes/actuated_liquid/actuated_liquid.json"
+    },
+    {
+      "id": "recipe.continuous_volume_cord",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "slender_flexible",
+        "capability": "clamp_release",
+        "mechanism": "continuous_volume_cord"
+      },
+      "requires": [
+        "recipe.volume_deformable_beta",
+        "recipe.deformable_contact",
+        "interaction.deform_manipulate"
+      ],
+      "path": "recipes/continuous_cord/continuous_volume_cord.json"
+    },
+    {
+      "id": "recipe.deformable_contact",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "sheet_deformable",
+        "capability": "clamp_release",
+        "mechanism": "finite_force_deformable_contact"
+      },
+      "requires": [
+        "recipe.jointed_rigid",
+        "recipe.surface_deformable_beta",
+        "interaction.clamp_release",
+        "recipe.fabric_quality"
+      ],
+      "path": "recipes/deformable_contact/deformable_contact.json"
+    },
+    {
+      "id": "recipe.fabric_quality",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "sheet_deformable",
+        "mechanism": "textile_surface_quality"
+      },
+      "requires": [
+        "physics.sheet_deformable"
+      ],
+      "path": "recipes/surface_fabric/fabric_quality.json"
+    },
+    {
+      "id": "recipe.jointed_rigid",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "mechanism": "tree_articulation"
+      },
+      "requires": [
+        "physics.rigid",
+        "interaction.open_actuate",
+        "content.construction_recipes"
+      ],
+      "path": "recipes/jointed_rigid/jointed_rigid.json"
+    },
+    {
+      "id": "recipe.pbd_liquid",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "liquid",
+        "mechanism": "passive_liquid"
+      },
+      "requires": [
+        "physics.liquid",
+        "interaction.contain",
+        "interaction.fluid_transfer",
+        "content.construction_recipes"
+      ],
+      "path": "recipes/liquid/pbd_liquid.json"
+    },
+    {
+      "id": "recipe.pin_connection",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "capability": "connect_separate",
+        "mechanism": "pin_through_open_socket"
+      },
+      "requires": [
+        "recipe.rigid_openings",
+        "recipe.rigid_payload_contact",
+        "interaction.insert_thread",
+        "interaction.connect_separate"
+      ],
+      "path": "recipes/pin_connection/pin_connection.json"
+    },
+    {
+      "id": "recipe.rigid_openings",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "geometry": "open_cavity"
+      },
+      "requires": [
+        "physics.rigid",
+        "interaction.contain",
+        "interaction.slide_roll",
+        "content.construction_recipes"
+      ],
+      "path": "recipes/rigid_openings/rigid_openings.json"
+    },
+    {
+      "id": "recipe.rigid_payload_contact",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "capability": "grasp_release",
+        "mechanism": "finite_force_payload_contact"
+      },
+      "requires": [
+        "recipe.jointed_rigid",
+        "interaction.grasp_release",
+        "interaction.support_load"
+      ],
+      "path": "recipes/rigid_contact/rigid_payload_contact.json"
+    },
+    {
+      "id": "recipe.rigid_rotation",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "capability": "slide_roll",
+        "mechanism": "native_orientation_travel"
+      },
+      "requires": [
+        "recipe.rigid_openings",
+        "object.rolling_body"
+      ],
+      "path": "recipes/rigid_contact/rigid_rotation.json"
+    },
+    {
+      "id": "recipe.robot_approach",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "mechanism": "robot_collision_reach"
+      },
+      "requires": [
+        "physics.rigid",
+        "interaction.grasp_release"
+      ],
+      "path": "recipes/robot_approach/robot_approach.json"
+    },
+    {
+      "id": "recipe.robot_payload",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "rigid",
+        "capability": "grasp_release",
+        "mechanism": "robot_payload_contact"
+      },
+      "requires": [
+        "physics.rigid",
+        "recipe.robot_approach",
+        "interaction.grasp_release"
+      ],
+      "path": "recipes/robot_payload/robot_payload.json"
+    },
+    {
+      "id": "recipe.robot_soft_payload",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "volume_deformable",
+        "capability": "grasp_release",
+        "mechanism": "robot_soft_contact"
+      },
+      "requires": [
+        "recipe.robot_payload",
+        "physics.volume_deformable",
+        "interaction.grasp_release"
+      ],
+      "path": "recipes/robot_payload/robot_soft_payload.json"
+    },
+    {
+      "id": "recipe.segment_passage",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "slender_flexible",
+        "capability": "insert_thread",
+        "mechanism": "persistent_vertex_passage"
+      },
+      "requires": [
+        "recipe.segmented_flexible",
+        "recipe.rigid_openings",
+        "object.flexible_strand"
+      ],
+      "path": "recipes/segmented_flexible/segment_passage.json"
+    },
+    {
+      "id": "recipe.segmented_flexible",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "slender_flexible",
+        "mechanism": "passive_chain"
+      },
+      "requires": [
+        "physics.slender_flexible",
+        "interaction.deform_manipulate",
+        "interaction.support_load",
+        "content.construction_recipes"
+      ],
+      "path": "recipes/segmented_flexible/segmented_flexible.json"
+    },
+    {
+      "id": "recipe.sheet_fold_correspondence",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "sheet_deformable",
+        "capability": "deform_manipulate",
+        "mechanism": "folded_layers"
+      },
+      "requires": [
+        "recipe.surface_deformable_beta",
+        "recipe.deformable_contact",
+        "object.sheet"
+      ],
+      "path": "recipes/surface_fabric/sheet_fold_correspondence.json"
+    },
+    {
+      "id": "recipe.surface_deformable_beta",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "sheet_deformable",
+        "mechanism": "passive_surface"
+      },
+      "requires": [
+        "physics.sheet_deformable",
+        "interaction.deform_manipulate",
+        "interaction.support_load",
+        "content.construction_recipes",
+        "recipe.fabric_quality"
+      ],
+      "path": "recipes/surface_fabric/surface_deformable_beta.json"
+    },
+    {
+      "id": "recipe.volume_compression",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "volume_deformable",
+        "capability": "deform_manipulate",
+        "mechanism": "finite_force_compression_recovery"
+      },
+      "requires": [
+        "recipe.volume_deformable_beta",
+        "recipe.deformable_contact",
+        "interaction.support_load",
+        "interaction.deform_manipulate"
+      ],
+      "path": "recipes/volume_deformable/volume_compression.json"
+    },
+    {
+      "id": "recipe.volume_deformable_beta",
+      "version": "0.0.0",
+      "kind": "construction_recipe",
+      "matches": {
+        "physical_type": "volume_deformable",
+        "mechanism": "passive_volume"
+      },
+      "requires": [
+        "physics.volume_deformable",
+        "interaction.deform_manipulate",
+        "interaction.support_load",
+        "content.construction_recipes"
+      ],
+      "path": "recipes/volume_deformable/volume_deformable_beta.json"
+    }
+  ]
+}

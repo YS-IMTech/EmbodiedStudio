@@ -1,0 +1,45 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.soft_volume",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "soft_volume",
+    "physical_type": "volume_deformable"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.volume_deformable",
+    "recipe.volume_deformable_beta",
+    "recipe.volume_compression"
+  ],
+  "example_names": [
+    "elastic blocks",
+    "soft pads",
+    "compressible objects"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "closed boundary mesh",
+    "tetrahedral simulation mesh",
+    "collision/render mapping"
+  ],
+  "before_modeling": [
+    "Use a valid closed volume and evaluate tetrahedral quality after meshing.",
+    "Elastic compression and recovery are not plastic deformation or fluid behavior; preserve material intent.",
+    "Measure actual collision shape for contact and simulation nodes for strain/quality; do not confuse an internal cage with the visible boundary."
+  ],
+  "interactions": [
+    "deform_manipulate",
+    "grasp_release",
+    "support_load"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "rest volume/nodes",
+    "density",
+    "elastic regime",
+    "compression axis",
+    "collision mapping"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

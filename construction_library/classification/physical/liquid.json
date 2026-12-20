@@ -1,0 +1,63 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "physics.liquid",
+  "version": "0.0.0",
+  "kind": "physical_type",
+  "matches": {
+    "physical_type": "liquid"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Flowing media with world/system, material and particle configuration.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "selection": {
+    "owner": "Scene Agent",
+    "basis": "Input, required behavior, geometry, component structure and intended use.",
+    "object_name_dispatch": false,
+    "scope": "Choose per component; composite objects can involve several physical types."
+  },
+  "classification_rules": [
+    "Articulated objects compose rigid parts plus joints; they are not required to be a sixth basic material type or a single native articulation.",
+    "Static/dynamic/kinematic motion, dimensions, material assumptions and initial state are separate axes.",
+    "Towels, sheets, shirts and trousers may share a surface-deformation representation while requiring distinct topology and structural construction.",
+    "The five physics and ten interaction families are the implementation scope; coverage does not qualify every cross-product."
+  ],
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.pbd_liquid",
+    "recipe.actuated_liquid",
+    "foundation.runtime_evidence"
+  ],
+  "related_entry_policy": "Optional references, not automatic defaults or proof for this entire family.",
+  "use": [
+    "Saved tasks expose synchronized native world particle state. Geometric planning retains measured liquid as displaceable contact and solid containers as obstacles; no hydrodynamic prediction."
+  ],
+  "general_implementation": {
+    "scope": "Common particle-based liquid representations",
+    "common_cases": [
+      "contained liquid",
+      "pourable liquid",
+      "receiving vessel and spills"
+    ],
+    "obligations": [
+      "particle system and material",
+      "spacing/mass/density consistency",
+      "solid coupling and system sharing constraints",
+      "quantity/occupancy/spillage measurements",
+      "particle-state reset and reload"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/particles/liquid.py",
+      "src/embodied_studio/authoring/checks/workers/physics/liquid_probe.py",
+      "src/embodied_studio/simulation/physics/articulation/actuated_liquid.py",
+      "src/embodied_studio/simulation/state/particle_reset.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.liquid_population"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification. No arbitrary liquid composition or wet-cloth coupling claim."
+}

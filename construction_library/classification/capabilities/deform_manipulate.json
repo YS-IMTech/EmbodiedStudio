@@ -1,0 +1,52 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "interaction.deform_manipulate",
+  "version": "0.0.0",
+  "kind": "interaction_capability",
+  "matches": {
+    "capability": "deform_manipulate"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Bending, folding, draping, spreading or tensioning requirements; not a model skill or guarantee of task success.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "composition_rules": [
+    "Capabilities describe required physical behavior involving objects, parts and sometimes robots. They are not policy skills or check-passed badges.",
+    "Multiple individually supported entries do not establish their coupled behavior.",
+    "Scene appearance, native functionality, and task/robot-dependent qualification have separate coverage records.",
+    "Liquid absorption, wet-cloth mechanics, arbitrary slicing and state-transition logic are not silently included in base cloth/fluid entries."
+  ],
+  "selection": "Choose one or more capabilities from required interactions, not object-name rules.",
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.sheet_fold_correspondence",
+    "recipe.volume_compression",
+    "recipe.segmented_flexible",
+    "foundation.runtime_evidence"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification.",
+  "general_implementation": {
+    "scope": "Deformation manipulation",
+    "common_cases": [
+      "sheet folding",
+      "strand bending",
+      "soft-volume compression"
+    ],
+    "obligations": [
+      "State-based shape change/recovery/overlap appropriate to representation"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/authoring/checks/physics/surface_checks.py",
+      "src/embodied_studio/authoring/checks/physics/slender_checks.py",
+      "src/embodied_studio/authoring/checks/physics/volume_checks.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.sheet",
+    "object.flexible_strand",
+    "object.soft_volume"
+  ]
+}

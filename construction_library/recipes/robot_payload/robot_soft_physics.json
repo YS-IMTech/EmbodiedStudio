@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "solid": {
+      "static_friction": 0.8,
+      "dynamic_friction": 0.7,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "solid": {
+      "approximation": "convexHull",
+      "material": "solid",
+      "contact_offset_m": 0.0008,
+      "rest_offset_m": 0.0002,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {},
+  "colliders": {
+    "/Scene/SM_Ground/GroundMesh": "solid",
+    "/Scene/SM_Table/TableMesh": "solid",
+    "/Scene/SM_RobotMount/RobotMountMesh": "solid"
+  },
+  "adapter": "volume_deformable_beta",
+  "experimental": true,
+  "volume_materials": {
+    "foam": {
+      "youngs_modulus_pa": 250000,
+      "poissons_ratio": 0.3,
+      "dynamic_friction": 0.8,
+      "elasticity_damping": 0
+    }
+  },
+  "volume_bodies": {
+    "/Scene/SM_Payload": {
+      "mesh": "/Scene/SM_Payload/PayloadMesh",
+      "material": "foam",
+      "mass_kg": 0.025,
+      "contact_offset_m": 0.0015,
+      "rest_offset_m": 0.0005,
+      "position_iterations": 64,
+      "self_collision": true,
+      "speculative_ccd": true,
+      "hex_resolution": 12,
+      "linear_damping_per_s": 0,
+      "collision_mesh": {
+        "remeshing_resolution": 64,
+        "target_triangle_count": 1500,
+        "force_conforming": true
+      }
+    }
+  }
+}

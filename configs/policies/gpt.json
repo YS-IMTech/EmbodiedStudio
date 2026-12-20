@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "model": "gpt/gpt-6-astra",
+  "effort": "high",
+  "max_calls": null,
+  "timeout_seconds": null,
+  "max_motion_seconds": null,
+  "gripper_dwell_step": 0.18,
+  "purpose": "MLLM task evaluation",
+  "planning_mode": "eef_step",
+  "request_recovery": true,
+  "disable_give_up": true
+}

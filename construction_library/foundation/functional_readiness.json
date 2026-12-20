@@ -1,0 +1,39 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "foundation.functional_readiness",
+  "version": "0.0.0",
+  "kind": "functional_check",
+  "matches": {
+    "stage": "before_validation"
+  },
+  "requires": [],
+  "name": "Basic construction readiness with complete task semantics",
+  "guidance": [
+    "Construction plans use schema_version 1. Keep user requirements immutable and separate appearance, actual physical configuration, task-runtime checks and complete task-evaluation interactions.",
+    "Default readiness: main reference appearance/counts/structure; actual physical configuration; loading and short initial-state execution; readable native state/contact/scoring; independent reload/reset. Robot/controller/camera/scorer checks run through the actual evaluation path in Task Setting.",
+    "Configuration evidence binds actual physics configuration paths to a short native reset probe. Report configured_and_loaded, never interaction_validated merely because configuration loads.",
+    "Keep full interaction mechanisms, task goals and formal scoring. Record complete folding/threading/assembly not_run_in_build unless specifically checked. Robot operation is not validated during construction (skipped_unverified), but the robot is configured and loaded.",
+    "Use a short targeted function check when a concrete necessary mechanism issue needs evidence. Do not require full success controllers, reachability searches, parameter sweeps, whole-task demonstrations or unrelated precise numerical gates.",
+    "Repair demonstrated major appearance, missing mechanism, load/reload or necessary initial-state failures. Stop after readiness evidence; natural motion, local wrinkles and incidental numerical noise do not justify extra repair.",
+    "Recipe example trajectories and thresholds describe their fixture, not a task's completion contract. Preserve explicit user precision and honest limits; geometry and counts remain requirements even under lighter checks."
+  ],
+  "implementation_files": [
+    "src/embodied_studio/authoring/construction/readiness.py",
+    "src/embodied_studio/authoring/construction/completion.py",
+    "src/embodied_studio/authoring/checks/physics/mechanism_checks.py",
+    "src/embodied_studio/authoring/checks/physics/contact_checks.py",
+    "src/embodied_studio/authoring/checks/physics/surface_checks.py",
+    "src/embodied_studio/authoring/checks/physics/rigid_interaction_checks.py",
+    "src/embodied_studio/authoring/construction/build_readiness.py",
+    "src/embodied_studio/simulation/tasks/task_state.py",
+    "src/embodied_studio/authoring/checks/workers/qualification/task_runtime_worker.py"
+  ],
+  "documentation": "construction_library/guides/tasks/construction-continuation.md",
+  "default_measurement_choices": {
+    "configuration": "Bind declared physics entries to a matching native reset probe; inspect actual scene state and images.",
+    "runtime": "EvalEnv load/reset/get_obs/short hold/score/trace/video/reset, with no external model needed for the hold.",
+    "optional_targeted_check": "A minimal check of a concrete required function; no copied every-sample speed/force threshold.",
+    "complete_operation": "Keep the goal and scorer, explicitly not_run_in_build unless tested."
+  },
+  "qualification": "This policy does not qualify arbitrary tasks."
+}

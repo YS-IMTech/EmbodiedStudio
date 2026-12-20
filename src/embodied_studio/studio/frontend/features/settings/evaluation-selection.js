@@ -1,0 +1,149 @@
+import { choice } from "../../core/dom.js";
+import { ui } from "../../core/i18n.js";
+import { workspaceState } from "../../core/state.js";
+
+// A verification sends one real model request through the model host; allow it to finish.
+export const VERIFY_READ = {readTimeout: 150000};
+
+export function compactionSettings(images, model) {
+  const options = model?.compaction_options;
+  if (options?.images === false) {
+    throw new Error(ui("The selected route cannot use an image compaction threshold."));
+  }
+  const raw = String(images ?? "").trim();
+  const native = raw === "" || raw === "null";
+  const threshold = native ? null : Number(raw);
+  // Any positive count is accepted; above the model's image limit, the session compacts at that limit.
+  if (!native && (!/^\d+$/.test(raw) || !Number.isSafeInteger(threshold) || threshold < (options?.min_images ?? 1))) {
+    throw new Error(ui("Enter a whole number of images, or leave it blank for native compaction."));
+  }
+  return {image_threshold: threshold};
+}
+
+
+export function thinkingChoices(select, model, preferred) {
+  select.replaceChildren();
+  choice(select, "", ui("Choose a Thinking effort"));
+  for (const effort of model?.efforts || []) {
+    choice(select, effort, effort === "default" ? ui("Model default") : effort);
+  }
+  select.disabled = !(model?.efforts?.length);
+  const requested = preferred === undefined ? model?.default_effort : preferred;
+  select.value = model?.efforts?.includes(requested) ? requested : "";
+}
+
+export function compactionInputs(images, model) {
+  const options = model?.compaction_options;
+  images.disabled = options?.images === false;
+  images.min = String(options?.min_images ?? 1);
+  images.removeAttribute("max");
+}
+
+export function modelStatus(model, effort) {
+  if (!model) return "unverified";
+  const status = model.validation_status;
+  if (status === "verified") {
+    return !effort || model.verified_efforts.includes(effort) ? "verified" : "unverified";
+  }
+  if (status === "no_image_input" || model.image_input === false) return "no_image_input";
+  return "unverified";
+}
+
+// A model has one of three statuses on its connection, named by the server. Only "no_image_input" cannot be selected.
+export function statusText(status) {
+  return ui(workspaceState.options.model_statuses[status]);
+}
+
+export function selectableModel(model) {
+  return !!model && modelStatus(model) !== "no_image_input";
+}
+
+// Bedrock offers one model under several IDs: the model itself and its inference profiles (us., global., ...).
+function routeScope(model) {
+  const prefix = workspaceState.options.region_prefixes.find(item => model.startsWith(item));
+  return prefix ? prefix.slice(0, -1).toUpperCase() : ui("In region");
+}
+
+// Rows that share a display name are told apart by their route scope.
+function modelName(row, rows) {
+  const name = row.display_name || row.model;
+  const shared = rows && rows.filter(other => (other.display_name || other.model) === name).length > 1;
+  return shared ? `${name} · ${routeScope(row.model)}` : name;
+}
+
+function modelOptionLabel(model, rows) {
+  return modelName(model, rows) + " · " + statusText(modelStatus(model));
+}
+
+// What an empty model field says: its list is being read, cannot be shown (the line below says why)
+// or waits for an account.
+export function modelListText(list) {
+  return ui(list === "reading" ? "Reading models…" : list === "unavailable" ? "Model list unavailable" : "Connect an account first");
+}
+
+export function modelOptions(select, rows) {
+  select.replaceChildren();
+  for (const row of rows) {
+    choice(select, row.model, modelOptionLabel(row, rows));
+    const option = select.children[select.children.length - 1];
+    if (!option) continue;
+    // Summaries show the model's name; the option text also carries its status.
+    option.dataset.name = modelName(row, rows);
+    if (!selectableModel(row)) option.disabled = true;
+  }
+}
+
+export function preferredModel(rows, preferred) {
+  const selectable = rows.filter(selectableModel);
+  return selectable.some(row => row.model === preferred) ? preferred : selectable[0]?.model || "";
+}
+
+// Where a route's image limit comes from, when it is not the model family's.
+const CAPACITY_SOURCES = {
+  connection: "set on the connection",
+  measured: "measured on this connection",
+  refused: "named by the endpoint",
+};
+
+export function selectionSummary(model, effort, images) {
+  if (!model) return ui("Select an available model.");
+  const options = model.compaction_options;
+  const cap = model.image_capacity;
+  const max = options?.max_images ?? cap;
+  const status = modelStatus(model, effort);
+  const parts = [statusText(status)];
+  if (status === "no_image_input") {
+    if (model.validation_detail) parts.push(model.validation_detail);
+    return parts.join(" · ");
+  }
+  const source = CAPACITY_SOURCES[model.image_capacity_source];
+  parts.push(Number.isInteger(cap)
+    ? source ? ui("Image capacity {cap} ({source})", {cap, source: ui(source)}) : ui("Image capacity {cap}", {cap})
+    : ui("No known image limit"));
+  if (options?.images === false) parts.push(ui("Image threshold unavailable"));
+  else if (Number.isInteger(max)) parts.push(ui("Larger thresholds compact at {max} images; blank or null for native compaction", {max}));
+  if (status === "unverified") {
+    parts.push(ui("Verify model checks it with one request; the first run checks it otherwise"));
+  }
+  if (model.validation_detail) parts.push(model.validation_detail);
+  if (!effort && !model.default_effort) {
+    parts.push(ui("This model has no default Thinking effort. Choose one it supports."));
+  }
+  if (options?.images !== false && Number.isInteger(max) && Number(images) > max) {
+    parts.push(ui("{images} is above the {max}-image limit; compaction happens at {max}.", {images, max}));
+  }
+  return parts.join(" · ");
+}
+
+export function checkedModel(catalog, requested) {
+  const selected = catalog.models.find(row => row.model === requested)
+    || catalog.models.find(row => row.model === catalog.defaults?.model);
+  if (!selected) throw new Error(ui("The inference host did not return the selected model."));
+  return selected;
+}
+
+// Replace one row after a verification; a model entered by ID joins the list.
+export function mergeCheckedModel(rows, selected) {
+  const current = rows.find(row => row.model === selected.model);
+  return [...rows.filter(row => row.model !== selected.model), {...current, ...selected}];
+}

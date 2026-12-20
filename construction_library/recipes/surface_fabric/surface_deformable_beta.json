@@ -1,0 +1,61 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.surface_deformable_beta",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "sheet_deformable",
+    "mechanism": "passive_surface"
+  },
+  "requires": [
+    "physics.sheet_deformable",
+    "interaction.deform_manipulate",
+    "interaction.support_load",
+    "content.construction_recipes",
+    "recipe.fabric_quality"
+  ],
+  "name": "Input-specific Blender triangle sheet with explicit experimental surface physics",
+  "applicability": [
+    "One physical triangle mesh per surface; optionally separate native-skinned render geometry for thickness and smooth shading.",
+    "Choose silhouette, folds, scale, mesh resolution, visual material and texture from user input. Helpers are optional; they do not constrain appearance.",
+    "Resolve task-critical contact/robot clearance before interpreting passive drape as useful scene behavior."
+  ],
+  "construction": [
+    "Use Blender; provide input-specific vertices and triangles. Name mesh datablocks and apply object scale.",
+    "Keep sheet geometry separate from rigid supports. No duplicate or degenerate triangles, unused vertices or nonmanifold edges.",
+    "Physical thickness is explicit in the native material. Do not silently solidify a triangle sheet into a double-layer shell.",
+    "Inspect evaluated geometry, texture and render; adjust local geometry if it fails the input requirement."
+  ],
+  "physics_guidance": [
+    "Read construction_library/guides/deformables/fabric-authoring.md. Bending is given as bending_rigidity_n_m. Material thickness is incorporated by PhysX; do not apply thickness cubed twice.",
+    "The optional render_surface keeps physical triangle topology and adds native-skinned visible thickness. Inspect actual native images and independent reset.",
+    "Example parameter values and numeric criteria are scoped to their fixture, not a fabric default.",
+    "Use studio_configure_surface with explicit physics JSON and the exact build id. See construction_library/guides/construction/scene-authoring.md (Development surface adapter) for the fields. No category-based material defaults.",
+    "Replace the colliders in surface_example.yml with the collider prims of the build.",
+    "Do not assume a smaller timestep or more iterations fixes a collision-shape error. Compare geometry, node measurements, contacts and images."
+  ],
+  "checks": [
+    "studio_probe_surface opens the configured candidate in an independent native process and measures every requested step without attachments or node/pose writes.",
+    "studio_check_surface checks proposed plane bounds, final shape residual or sustained centroid/node-speed limits. Keep failures and criteria; user requirements are not weakened to pass.",
+    "Shape residual removes best-fit rigid motion. Plane crossing is an observation, not proof of the collision failure cause.",
+    "Inspect initial/final images and node arrays. Clamping, release, folding, self-contact quality and robot interaction require further checks.",
+    "Probes expose fastest/lowest node positions and RMS speed. Checks retain exact failure time and native node witness; these localize observations, not root cause.",
+    "Explicit settled_positions uses the final 0.5 s node excursion and geometric node-centroid excursion, verified from native arrays and per-step samples. The centimetre-scale passive examples allow 1 mm / 0.5 mm; velocity diagnostics, contact, mesh quality and required interactions remain separate."
+  ],
+  "source_files": {
+    "surface_mesh.py": {
+      "path": "recipes/surface_fabric/surface_mesh.py"
+    },
+    "surface_example.yml": {
+      "path": "recipes/surface_fabric/surface_example.yml"
+    }
+  },
+  "limitations": [
+    "Experimental route.",
+    "No grasp, hinge/spring, clamp, rope, volume or liquid support is claimed by this entry.",
+    "Post-release ground penetration can vary in clip setups. Material, resolution, contact and timestep require joint validation.",
+    "The common passive probe does not measure contact forces or drive joints.",
+    "A smaller timestep alone may not resolve localized node motion while a sheet settles; do not claim stable arbitrary cloth.",
+    "A displacement-based static check is not material calibration, general qualification, or acceptance of clamping/folding/robot interaction. A later displacement-based pass does not overturn a failure under a velocity criterion."
+  ]
+}

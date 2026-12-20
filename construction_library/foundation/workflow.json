@@ -1,0 +1,71 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "foundation.workflow",
+  "version": "0.0.0",
+  "kind": "construction_workflow",
+  "matches": {
+    "stage": "before_modeling"
+  },
+  "requires": [
+    "content.construction_recipes",
+    "foundation.functional_readiness"
+  ],
+  "name": "Object knowledge, structural requirements and native construction",
+  "sequence": [
+    "Read the whole task package, including notes and references. Separate explicit requirements, visual observations and implementation inferences.",
+    "Identify objects and component roles: contact patches, cavities, openings, handles, joints, compliant regions and actual connectors.",
+    "Read relevant object-structure knowledge and physics/interaction methods before Blender geometry. Names help understanding and discovery; absence of a same-name object record never blocks a method.",
+    "Read foundation.runtime_evidence for the installed runtime, its native tools and known limits. Source review, code availability, small native checks and full-task evidence are different states.",
+    "Compose representations per component and relations across objects. Resolve fixed constraints and allowed adaptation jointly with robot dimensions.",
+    "Build input-specific Blender geometry and editable materials. Preserve component identity, mesh roles, material regions, aperture geometry and assembly frames.",
+    "Use compatible native adapters. Separate method defaults, geometry-derived values and explicit asset adjustments; there is no universal parameter scaling.",
+    "Record visible geometry/material/layout facts and implementation inferences before Blender. Generate matching-camera clay/material views and only necessary closeups.",
+    "Retain reference identities, actual configuration, runtime versions and validation scope. The same persistent Agent implements task scoring and prepares review."
+  ],
+  "value_provenance": {
+    "user_fixed": "Preserve explicit dimensions, layout, material/function and rule constraints.",
+    "method_default": "Starting values with documented physical regime, units and version; adapt when the regime changes.",
+    "asset_derived": "Bounds, volume, mass from justified density, contact geometry, joint anchors and mesh measures from actual authored assets.",
+    "asset_adjusted": "Resolution, contact offsets, finite actuator effort, solver/time settings and elastic coefficients justified for required behavior."
+  },
+  "sources": [
+    {
+      "repo": "isaac-sim/IsaacLab",
+      "path": "docs/source/concepts/deformables.rst",
+      "url": "https://github.com/isaac-sim/IsaacLab/blob/main/docs/source/concepts/deformables.rst"
+    },
+    {
+      "repo": "isaac-sim/IsaacLab",
+      "path": "scripts/tutorials/01_assets/run_deformable_object.py",
+      "url": "https://github.com/isaac-sim/IsaacLab/blob/main/scripts/tutorials/01_assets/run_deformable_object.py"
+    },
+    {
+      "repo": "StanfordVL/BEHAVIOR-1K",
+      "path": "OmniGibson/omnigibson/object_states/folded.py",
+      "url": "https://github.com/StanfordVL/BEHAVIOR-1K/blob/main/OmniGibson/omnigibson/object_states/folded.py"
+    },
+    {
+      "repo": "StanfordVL/BEHAVIOR-1K",
+      "path": "OmniGibson/omnigibson/object_states/attached_to.py",
+      "url": "https://github.com/StanfordVL/BEHAVIOR-1K/blob/main/OmniGibson/omnigibson/object_states/attached_to.py"
+    },
+    {
+      "repo": "LiteReality/LiteReality-Agent",
+      "path": "src/litereality_agent/models/object_generation/category_specs.py",
+      "url": "https://github.com/LiteReality/LiteReality-Agent/blob/main/src/litereality_agent/models/object_generation/category_specs.py"
+    },
+    {
+      "repo": "LiteReality/LiteReality-Agent",
+      "path": "src/litereality_agent/models/object_generation/sim/properties.py",
+      "url": "https://github.com/LiteReality/LiteReality-Agent/blob/main/src/litereality_agent/models/object_generation/sim/properties.py"
+    }
+  ],
+  "source_boundaries": [
+    "LiteReality object knowledge and parameter provenance are design references; its MuJoCo checks do not validate Isaac behavior.",
+    "Surveyed IsaacLab sources are not an approved replacement for the actual installed runtime.",
+    "BEHAVIOR shape/attachment predicates inform measurement design; no hidden fixed joint may replace a friction grasp."
+  ],
+  "related_entries": [
+    "foundation.runtime_evidence"
+  ]
+}

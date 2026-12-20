@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "Hinge-1",
+      "joint": "/Scene/Hinge",
+      "phase": 1,
+      "target": 0.5,
+      "tolerance": 0.02,
+      "max_speed": 0.05,
+      "duration_s": 0.3
+    },
+    {
+      "id": "Slide-1",
+      "joint": "/Scene/Slide",
+      "phase": 1,
+      "target": 0.06,
+      "tolerance": 0.002,
+      "max_speed": 0.01,
+      "duration_s": 0.3
+    },
+    {
+      "id": "Hinge-3",
+      "joint": "/Scene/Hinge",
+      "phase": 3,
+      "target": 0,
+      "tolerance": 0.02,
+      "max_speed": 0.05,
+      "duration_s": 0.3
+    },
+    {
+      "id": "Slide-3",
+      "joint": "/Scene/Slide",
+      "phase": 3,
+      "target": 0,
+      "tolerance": 0.002,
+      "max_speed": 0.01,
+      "duration_s": 0.3
+    }
+  ]
+}

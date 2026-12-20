@@ -1,0 +1,49 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.open_container",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "open_container",
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.rigid",
+    "recipe.rigid_openings",
+    "recipe.pbd_liquid"
+  ],
+  "example_names": [
+    "bowls",
+    "baskets",
+    "trays",
+    "cups"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "bottom",
+    "walls",
+    "rim",
+    "interior opening",
+    "optional handle or spout"
+  ],
+  "before_modeling": [
+    "Keep the cavity and required holes open in collision geometry; one outer convex hull can incorrectly seal them.",
+    "Represent walls as solid pieces or an applicable concave/SDF method. The method must match motion type and the selected runtime.",
+    "Derive interior measurement regions from the real cavity; test support and escape, not only outer bounds.",
+    "Do not add a spout, closed bottom or lid when it changes an explicit task requirement."
+  ],
+  "interactions": [
+    "contain",
+    "fluid_transfer",
+    "insert_thread"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "interior geometry",
+    "rim height",
+    "wall thickness",
+    "opening clearance",
+    "vessel frame"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

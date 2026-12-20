@@ -1,0 +1,58 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.actuated_liquid",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "liquid",
+    "capability": "fluid_transfer",
+    "mechanism": "finite_force_vessel_transfer"
+  },
+  "requires": [
+    "recipe.pbd_liquid",
+    "recipe.jointed_rigid",
+    "interaction.fluid_transfer"
+  ],
+  "name": "Finite-force vessel motion with conserved liquid particles",
+  "applicability": [
+    "Author input-specific Blender vessel walls, opening, mount, receiver and a separate closed fill mesh. Example silhouette/materials are optional.",
+    "Use finite-force tree joints to tilt or translate a vessel. Keep physical collision geometry aligned with visible openings.",
+    "The measurements use explicit world-space regions, suitable for bounded receivers with a clear interior. Regions do not create physical walls."
+  ],
+  "construction": [
+    "Read construction_library/guides/deformables/actuated-liquid-authoring.md. Use adapter: actuated_liquid with the rigid, liquid and joint configuration fields.",
+    "Separate the fill mesh from rigid-body hierarchies; it supplies sampling geometry and liquid material appearance.",
+    "Do not attach or teleport particles, or set vessel pose/joint state during observation."
+  ],
+  "physics_guidance": [
+    "Specify material/sampling, collision offsets, joint frames, finite stiffness/damping/effort and actual phase durations. Values here are provisional example inputs.",
+    "A world-fixed mounting base must not conflict with its support collision rest gap. The example uses zero rest gap for the mount and ground, preserving geometric contact.",
+    "Tools follow the actual native articulation tensor device and update Fabric for moving-link rendering while retaining explicit particle USD readback. Do not infer motion from stale rendered poses.",
+    "Isaac Sim 5.1 GPU execution ignores sweep CCD requests, so these examples set enable_ccd: false. Native probes reject ignored CCD requests; verify discrete contacts at the selected timestep.",
+    "World-mounted articulation RootAPI belongs on its world fixed joint. The common adapter applies the largest connected-link solver iteration request at the articulation root and records effective USD settings."
+  ],
+  "checks": [
+    "Use studio_configure_actuated_liquid, studio_probe_actuated_liquid and studio_check_actuated_liquid. Retain every particle including spills.",
+    "Check initial vessel occupancy before tilt and receiver occupancy after tilt in distinct regions. Also check actual joint motion and every-sample floor clearance.",
+    "Inspect actual phase images and repeat from the configured USD in a separate process. A final region containing both vessels cannot demonstrate transfer."
+  ],
+  "limitations": [
+    "Driven example fixture, not a robot or policy.",
+    "PBD parameters are provisional, not calibrated water.",
+    "World-space boxes count particles; curved vessels and volume estimates need separate validation."
+  ],
+  "source_files": {
+    "actuated_liquid_example.py": {
+      "path": "recipes/actuated_liquid/actuated_liquid_example.py"
+    },
+    "actuated_liquid_example.json": {
+      "path": "recipes/actuated_liquid/actuated_liquid_example.json"
+    },
+    "actuated_liquid_plan.json": {
+      "path": "recipes/actuated_liquid/actuated_liquid_plan.json"
+    },
+    "actuated_liquid_checks.json": {
+      "path": "recipes/actuated_liquid/actuated_liquid_checks.json"
+    }
+  }
+}

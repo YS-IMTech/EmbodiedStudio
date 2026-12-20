@@ -1,0 +1,60 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.rigid_openings",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "rigid",
+    "geometry": "open_cavity"
+  },
+  "requires": [
+    "physics.rigid",
+    "interaction.contain",
+    "interaction.slide_roll",
+    "content.construction_recipes"
+  ],
+  "name": "Editable through-openings and open rigid containers",
+  "applicability": [
+    "Rigid geometry with genuine holes, open tops and accessible interiors. Units: metres, Z-up.",
+    "Use the methods only after checking scale, contact geometry, robot clearance and required motion; names do not select a physics implementation."
+  ],
+  "construction": [
+    "Keep live Boolean operands hidden from render/export. Apply object scale; evaluate the final mesh before export.",
+    "Check a ray through the opening and a control ray through solid material; check manifold topology. Ray clearance does not prove full sphere/finger clearance.",
+    "Build containers from separate solid walls and a floor. A moving container uses one rigid parent, not independent rigid walls.",
+    "Name mesh datablocks explicitly so exported prim paths remain understandable. Place a free sphere body origin at its center.",
+    "Preserve sources and .blend; export triangulated USD with Studio; inspect actual prim paths before writing explicit physics JSON."
+  ],
+  "source_files": {
+    "rigid_openings.py": {
+      "path": "recipes/rigid_openings/rigid_openings.py"
+    },
+    "openings_example.py": {
+      "path": "recipes/rigid_openings/openings_example.py"
+    },
+    "check_openings.py": {
+      "path": "recipes/rigid_openings/check_openings.py"
+    },
+    "openings_physics.yml": {
+      "path": "recipes/rigid_openings/openings_physics.yml"
+    }
+  },
+  "physics_guidance": [
+    "Use separate child colliders for open containers. A single convex hull across the whole container seals its interior.",
+    "A moving open tray needs SDF or convex decomposition for concave openings; configure rejects dynamic triangle meshes. Solid wall parts can use convex hulls, a free ball boundingSphere and static surfaces triangle meshes (approximation none). Robot planning and node-penetration checks reject SDF colliders, so use convex decomposition or child convex hulls when either applies.",
+    "Geometry, contact offsets, friction, mass and solver settings must be recorded together. Check the interacting pair in the installed native runtime.",
+    "openings_physics.yml is the exact example configuration. Inspect prim paths for each new build, then configure and probe; never transfer an acceptance label to changed geometry.",
+    "These examples set enable_ccd: false; verify discrete contacts at the selected timestep. Isaac Sim 5.1 GPU physics ignores sweep CCD requests, so native probes run a rigid scene that requests CCD on CPU PhysX."
+  ],
+  "checks": [
+    "Blender evaluated topology and clear/blocked rays; inspect the rendered opening and inside of the container.",
+    "Independent native reload: actual ball passage, containment and support. Finite states alone are insufficient.",
+    "For moving assemblies: real robot grasp, lift, motion and contact must be checked separately; do not attach the object to the gripper to manufacture success."
+  ],
+  "limitations": [
+    "The example covers only its static fixture, dimensions, contact configuration and 120 Hz timestep. Moving assemblies and changed geometry require separate checks.",
+    "No articulation, spring clip, cloth, rope or liquid behavior is implemented.",
+    "An opening-center ray is necessary but insufficient for sphere, hand or gripper clearance.",
+    "The recipe adds no scoring or benchmark membership."
+  ]
+}

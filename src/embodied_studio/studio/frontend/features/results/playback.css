@@ -1,0 +1,10 @@
+.playback {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: clamp(6px, 1vw, 14px);
+}
+.playback input[type="range"] { width: 100%; min-width: 0; margin: 0; height: 32px; }
+.playback span { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.playback button, .playback select { height: 34px; padding: 4px 10px; font-size: 12px; }
+.playback select { width: auto; min-width: 4.6em; }

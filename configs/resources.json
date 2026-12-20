@@ -1,0 +1,419 @@
+{
+  "groups": {
+    "arx": {
+      "files": [
+        {
+          "path": "Robots/x5/ARX.usd",
+          "bytes": 28297366
+        },
+        {
+          "path": "Robots/x5/X5A.urdf",
+          "bytes": 8932
+        },
+        {
+          "path": "Robots/x5/curobo_tmp.yml",
+          "bytes": 12526
+        },
+        {
+          "path": "Robots/x5/meshes/base_link.STL",
+          "bytes": 1611284
+        },
+        {
+          "path": "Robots/x5/meshes/camera.glb",
+          "bytes": 15899328
+        },
+        {
+          "path": "Robots/x5/meshes/camera_base.glb",
+          "bytes": 62332
+        },
+        {
+          "path": "Robots/x5/meshes/link1.STL",
+          "bytes": 162184
+        },
+        {
+          "path": "Robots/x5/meshes/link2.STL",
+          "bytes": 4353884
+        },
+        {
+          "path": "Robots/x5/meshes/link3.STL",
+          "bytes": 1052684
+        },
+        {
+          "path": "Robots/x5/meshes/link4.STL",
+          "bytes": 142784
+        },
+        {
+          "path": "Robots/x5/meshes/link5.STL",
+          "bytes": 679584
+        },
+        {
+          "path": "Robots/x5/meshes/link6.STL",
+          "bytes": 643784
+        },
+        {
+          "path": "Robots/x5/meshes/link7.STL",
+          "bytes": 65284
+        },
+        {
+          "path": "Robots/x5/meshes/link8.STL",
+          "bytes": 65284
+        },
+        {
+          "path": "Robots/x5/robot_config.yml",
+          "bytes": 768
+        }
+      ]
+    },
+    "tools-linux-x64": {
+      "revision": "blender-4.5.3",
+      "sources": [
+        "https://www.blender.org/download/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz/"
+      ],
+      "checksum_sources": [
+        "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3.sha256",
+        "https://ftp.halifax.rwth-aachen.de/blender/release/Blender4.5/blender-4.5.3.sha256",
+        "https://mirrors.nju.edu.cn/blender/blender-release/Blender4.5/blender-4.5.3.sha256"
+      ],
+      "files": [
+        {
+          "path": "blender-4.5.3-linux-x64.tar.xz",
+          "bytes": 377397328,
+          "sha256": "975c58fcb244273838534bba771e64ad87739216b0f9b39a888531a49a72d845",
+          "url": "https://mirrors.ocf.berkeley.edu/blender/release/Blender4.5/blender-4.5.3-linux-x64.tar.xz"
+        }
+      ]
+    },
+    "r1pro": {
+      "files": [
+        {
+          "path": "Robots/r1pro/curobo/r1pro_description_curobo_default.yaml",
+          "bytes": 14148
+        },
+        {
+          "path": "Robots/r1pro/misc/metadata.json",
+          "bytes": 214
+        },
+        {
+          "path": "Robots/r1pro/r1pro.yaml",
+          "bytes": 3339
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/base_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/base_link.obj",
+          "bytes": 16998061
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_base_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_base_link.obj",
+          "bytes": 71380
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link1.obj",
+          "bytes": 131513
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link2.obj",
+          "bytes": 997737
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link3.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link3.obj",
+          "bytes": 919333
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link4.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link4.obj",
+          "bytes": 1124649
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link5.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link5.obj",
+          "bytes": 1733686
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link6.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link6.obj",
+          "bytes": 579163
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link7.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_arm_link7.obj",
+          "bytes": 660065
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_gripper_finger_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_gripper_finger_link1.obj",
+          "bytes": 478540
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_gripper_finger_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_gripper_finger_link2.obj",
+          "bytes": 395922
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_gripper_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_gripper_link.obj",
+          "bytes": 241122
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_realsense_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/left_realsense_link.obj",
+          "bytes": 1228582
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/output.jpg",
+          "bytes": 30344
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/output_roughness.jpg",
+          "bytes": 22760
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/output_torso4.jpg",
+          "bytes": 23299
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_base_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_base_link.obj",
+          "bytes": 95882
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link1.obj",
+          "bytes": 128486
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link2.obj",
+          "bytes": 1007875
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link3.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link3.obj",
+          "bytes": 920535
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link4.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link4.obj",
+          "bytes": 1138546
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link5.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link5.obj",
+          "bytes": 1739548
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link6.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link6.obj",
+          "bytes": 565888
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link7.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_arm_link7.obj",
+          "bytes": 578631
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_gripper_finger_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_gripper_finger_link1.obj",
+          "bytes": 385671
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_gripper_finger_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_gripper_finger_link2.obj",
+          "bytes": 479863
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_gripper_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_gripper_link.obj",
+          "bytes": 225249
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_realsense_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/right_realsense_link.obj",
+          "bytes": 1229604
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/steer_motor_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/steer_motor_link1.obj",
+          "bytes": 1538799
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/steer_motor_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/steer_motor_link2.obj",
+          "bytes": 1333566
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/steer_motor_link3.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/steer_motor_link3.obj",
+          "bytes": 1318221
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link1.obj",
+          "bytes": 2606650
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link2.obj",
+          "bytes": 1083483
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link3.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link3.obj",
+          "bytes": 908116
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link4.mtl",
+          "bytes": 277
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/torso_link4.obj",
+          "bytes": 7329380
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/wheel_motor_link1.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/wheel_motor_link1.obj",
+          "bytes": 13454
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/wheel_motor_link2.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/wheel_motor_link2.obj",
+          "bytes": 12938
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/wheel_motor_link3.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/wheel_motor_link3.obj",
+          "bytes": 14181
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/zed_link.mtl",
+          "bytes": 257
+        },
+        {
+          "path": "Robots/r1pro/urdf/meshes/zed_link.obj",
+          "bytes": 606374
+        },
+        {
+          "path": "Robots/r1pro/urdf/r1pro.urdf",
+          "bytes": 38393
+        },
+        {
+          "path": "Robots/r1pro/usd/materials/output.jpg",
+          "bytes": 30344
+        },
+        {
+          "path": "Robots/r1pro/usd/materials/output_torso4.jpg",
+          "bytes": 23299
+        },
+        {
+          "path": "Robots/r1pro/usd/r1pro.usda",
+          "bytes": 131093405
+        }
+      ]
+    }
+  }
+}

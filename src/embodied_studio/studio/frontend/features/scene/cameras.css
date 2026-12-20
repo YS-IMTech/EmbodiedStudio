@@ -1,0 +1,26 @@
+.viewport { position:relative; width:100%; aspect-ratio:16/9; min-height:260px; max-height:50vh; border:1px solid var(--line); border-radius:4px; background:#f3f3f0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.viewport img,.viewport video { width:100%; height:100%; object-fit:contain; }
+.camera-label { position:absolute; top:10px; left:10px; background:#ffffffed; padding:4px 8px; border-radius:2px; font-size:9px; max-width:80%; overflow-wrap:anywhere; }
+.cameras { display:flex; gap:10px; overflow:auto; margin:12px 0 24px; }
+.camera { min-width:100px; width:125px; flex-shrink:0; padding:4px; }
+.camera img { height:58px; width:100%; object-fit:contain; }
+.camera span { display:block; overflow-wrap:anywhere; font-size:9px; color:#888; }
+.camera-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.camera-grid.team-cameras { grid-template-columns:1fr; gap:18px; }
+.camera-view { position:relative; margin:0; border:0; background:transparent; border-radius:3px; overflow:hidden; min-width:0; }
+.camera-view img,.camera-view video { width:100%; aspect-ratio:4/3; display:block; object-fit:contain; }
+.camera-view :is(img,video,.camera-placeholder) { background:var(--soft); border-radius:8px; }
+.camera-view figcaption { font-size:12px; padding:5px 0; color:var(--muted); }
+.camera-placeholder { aspect-ratio:4/3; min-height:75px; display:grid; place-items:center; font-size:11px; color:#aaa; }
+.camera-view.head .camera-placeholder { max-height:340px; }
+.view-button{border:0;color:#999;padding:6px 12px;background:transparent}
+.view-button[aria-pressed=true]{background:var(--soft);color:#171717}
+#older-scene-views{margin:10px 0 22px}
+#older-scene-views .cameras{margin-top:14px}
+.robot-camera-group { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; min-width:0; }
+.robot-camera-heading { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; }
+.robot-camera-heading strong { font-weight:500; }
+.robot-camera-heading button { font-size:10px; }
+.robot-camera-group[hidden] { display:none; }
+.camera-grid.robot-enlarged { grid-template-columns:1fr; }
+#scene-edit-panel{border:0;margin:0;padding-top:20px}

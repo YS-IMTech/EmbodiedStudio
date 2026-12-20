@@ -1,0 +1,61 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "physics.sheet_deformable",
+  "version": "0.0.0",
+  "kind": "physical_type",
+  "matches": {
+    "physical_type": "sheet_deformable"
+  },
+  "requires": [
+    "content.classification_index"
+  ],
+  "meaning": "Thin deforming surfaces; flat sheets and connected garment surfaces need distinct geometry.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "selection": {
+    "owner": "Scene Agent",
+    "basis": "Input, required behavior, geometry, component structure and intended use.",
+    "object_name_dispatch": false,
+    "scope": "Choose per component; composite objects can involve several physical types."
+  },
+  "classification_rules": [
+    "Articulated objects compose rigid parts plus joints; they are not required to be a sixth basic material type or a single native articulation.",
+    "Static/dynamic/kinematic motion, dimensions, material assumptions and initial state are separate axes.",
+    "Towels, sheets, shirts and trousers may share a surface-deformation representation while requiring distinct topology and structural construction.",
+    "The five physics and ten interaction families are the implementation scope; coverage does not qualify every cross-product."
+  ],
+  "implementation_state": "Callable common adapters, measurements and reset/reload are available; inspect recipe conditions and limitations.",
+  "related_entries": [
+    "recipe.surface_deformable_beta",
+    "recipe.deformable_contact",
+    "recipe.sheet_fold_correspondence",
+    "foundation.runtime_evidence"
+  ],
+  "related_entry_policy": "Optional references, not automatic defaults or proof for this entire family.",
+  "general_implementation": {
+    "scope": "Cloth and sheet-like deformable objects",
+    "common_cases": [
+      "towels",
+      "cloth panels",
+      "garments with openings and seams"
+    ],
+    "obligations": [
+      "simulation/collision/render mesh relationship",
+      "material and thickness",
+      "rigid contact and self-contact",
+      "node-state reset and reload",
+      "deformation and overlapping-layer measurements"
+    ],
+    "implementation_files": [
+      "src/embodied_studio/simulation/physics/deformable/surface.py",
+      "src/embodied_studio/authoring/checks/workers/physics/deformable_probe.py",
+      "src/embodied_studio/simulation/physics/articulation/contact.py",
+      "src/embodied_studio/simulation/geometry/mesh_self_contact.py"
+    ],
+    "status": "common_case_code_implemented"
+  },
+  "object_knowledge": [
+    "object.sheet"
+  ],
+  "evidence_limit": "No full-task or all-variation qualification."
+}

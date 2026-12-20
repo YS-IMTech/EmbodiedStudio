@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "materials": {
+    "contact": {
+      "static_friction": 0.5,
+      "dynamic_friction": 0.5,
+      "restitution": 0,
+      "friction_combine": "average",
+      "restitution_combine": "average"
+    }
+  },
+  "collision_profiles": {
+    "ball": {
+      "approximation": "boundingSphere",
+      "material": "contact",
+      "contact_offset_m": 0.0005,
+      "rest_offset_m": 0,
+      "sdf_resolution": null
+    },
+    "static": {
+      "approximation": "none",
+      "material": "contact",
+      "contact_offset_m": 0.0005,
+      "rest_offset_m": 0,
+      "sdf_resolution": null
+    }
+  },
+  "bodies": {
+    "/Scene/Ball": {
+      "mass_kg": 0.02,
+      "position_iterations": 16,
+      "velocity_iterations": 4,
+      "enable_ccd": false
+    }
+  },
+  "colliders": {
+    "/Scene/Ball/SM_Ball/SM_Ball_Mesh": "ball",
+    "/Scene/SM_Ground/SM_Ground_Mesh": "static",
+    "/Scene/SM_Plate/SM_Plate_Mesh": "static",
+    "/Scene/SM_ReceiverSupport/SM_ReceiverSupport_Mesh": "static",
+    "/Scene/SM_Receiver_Bottom/SM_Receiver_Bottom_Mesh": "static",
+    "/Scene/SM_Receiver_X_1/SM_Receiver_X_1_Mesh": "static",
+    "/Scene/SM_Receiver_X1/SM_Receiver_X1_Mesh": "static",
+    "/Scene/SM_Receiver_Y_1/SM_Receiver_Y_1_Mesh": "static",
+    "/Scene/SM_Receiver_Y1/SM_Receiver_Y1_Mesh": "static",
+    "/Scene/SM_Support_0_1/SM_Support_0_1_Mesh": "static",
+    "/Scene/SM_Support0_1/SM_Support0_1_Mesh": "static"
+  }
+}

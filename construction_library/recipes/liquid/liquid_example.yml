@@ -1,0 +1,67 @@
+{
+  "adapter": "pbd_liquid",
+  "bodies": {},
+  "colliders": {
+    "/Scene/BasinBack/BasinBackMesh": "static",
+    "/Scene/BasinFloor/BasinFloorMesh": "static",
+    "/Scene/BasinFront/BasinFrontMesh": "static",
+    "/Scene/BasinLeft/BasinLeftMesh": "static",
+    "/Scene/BasinRight/BasinRightMesh": "static",
+    "/Scene/Ground/GroundMesh": "static"
+  },
+  "collision_profiles": {
+    "static": {
+      "approximation": "none",
+      "contact_offset_m": 0.002,
+      "material": "contact",
+      "rest_offset_m": 0.001,
+      "sdf_resolution": null
+    }
+  },
+  "experimental": true,
+  "liquid": {
+    "isosurface": {
+      "grid_spacing_m": 0.003564,
+      "max_subgrids": 2048,
+      "max_triangles": 400000,
+      "max_vertices": 200000,
+      "surface_distance_m": 0.0057024
+    },
+    "material": {
+      "adhesion": 0,
+      "cohesion": 0,
+      "damping": 0,
+      "density_kg_m3": 1000,
+      "friction": 0.2,
+      "surface_tension": 0,
+      "viscosity": 1,
+      "vorticity_confinement": 0
+    },
+    "sampling": {
+      "distance_m": 0.007128,
+      "max_particles": 50000
+    },
+    "source_mesh": "/Scene/FluidSeed/FluidSeedMesh",
+    "system": {
+      "contact_offset_m": 0.006,
+      "enable_ccd": false,
+      "fluid_rest_offset_m": 0.003564,
+      "max_neighborhood": 96,
+      "max_velocity_m_s": 10,
+      "particle_contact_offset_m": 0.006,
+      "position_iterations": 16,
+      "rest_offset_m": 0.003,
+      "solid_rest_offset_m": 0.00594
+    }
+  },
+  "materials": {
+    "contact": {
+      "dynamic_friction": 0.3,
+      "friction_combine": "average",
+      "restitution": 0.0,
+      "restitution_combine": "average",
+      "static_friction": 0.3
+    }
+  },
+  "schema_version": 1
+}

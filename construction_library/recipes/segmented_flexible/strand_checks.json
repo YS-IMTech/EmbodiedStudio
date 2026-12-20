@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "id": "connected",
+      "chain": "strand",
+      "kind": "joint_gap",
+      "max_gap_m": 0.001
+    },
+    {
+      "id": "bent",
+      "chain": "strand",
+      "kind": "frame_bend",
+      "min_angle_rad": 0.2,
+      "max_angle_rad": 3.141592653589793
+    },
+    {
+      "id": "floor",
+      "chain": "strand",
+      "kind": "minimum_z",
+      "plane_z_m": 0,
+      "tolerance_m": 0.001
+    },
+    {
+      "id": "settled",
+      "chain": "strand",
+      "kind": "settled",
+      "duration_s": 0.5,
+      "max_linear_speed_m_s": 0.03,
+      "max_angular_speed_rad_s": 1
+    },
+    {
+      "id": "link0",
+      "kind": "link_region",
+      "chain": "strand",
+      "link": "/Scene/Link000",
+      "duration_s": 0.5,
+      "region": {
+        "min_m": [
+          -0.55,
+          -0.2,
+          0
+        ],
+        "max_m": [
+          0.55,
+          0.2,
+          0.05
+        ]
+      }
+    },
+    {
+      "id": "link19",
+      "kind": "link_region",
+      "chain": "strand",
+      "link": "/Scene/Link019",
+      "duration_s": 0.5,
+      "region": {
+        "min_m": [
+          -0.55,
+          -0.2,
+          0.14
+        ],
+        "max_m": [
+          0.55,
+          0.2,
+          0.21
+        ]
+      }
+    },
+    {
+      "id": "link39",
+      "kind": "link_region",
+      "chain": "strand",
+      "link": "/Scene/Link039",
+      "duration_s": 0.5,
+      "region": {
+        "min_m": [
+          -0.55,
+          -0.2,
+          0
+        ],
+        "max_m": [
+          0.55,
+          0.2,
+          0.05
+        ]
+      }
+    }
+  ]
+}

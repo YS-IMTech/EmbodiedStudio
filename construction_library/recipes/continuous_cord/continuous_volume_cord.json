@@ -1,0 +1,59 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.continuous_volume_cord",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "slender_flexible",
+    "capability": "clamp_release",
+    "mechanism": "continuous_volume_cord"
+  },
+  "requires": [
+    "recipe.volume_deformable_beta",
+    "recipe.deformable_contact",
+    "interaction.deform_manipulate"
+  ],
+  "name": "Continuous volumetric cord: contact holding, bending and release",
+  "applicability": [
+    "Closed finite-thickness flexible objects, authored specifically in Blender. This is a continuum approximation, not a calibrated cable/rope model.",
+    "Use as an optional alternative to segmented joints when combined contact exposes chain gaps. Keep prior failures and compare the actual requested behavior."
+  ],
+  "construction": [
+    "Build a closed, triangulated connected tube or input-specific solid shape. Keep genuine shape, thickness and editable materials.",
+    "Use the explicit volume adapter or deformable_contact_beta with deformable_kind volume. The example uses real finite-force jaws, support withdrawal and opening; no attachments or node/pose writes after reset.",
+    "The same contact tool also accepts mixed surface/volume scenes. A separate mixed-scene check is required; this cord example does not qualify cloth/cord clamping."
+  ],
+  "physics_guidance": [
+    "Choose mesh resolution and collision remeshing for the actual thickness and aspect ratio; without remeshing a thin cord can slip, invert and penetrate.",
+    "The sample uses a 28 cm length, 12 mm diameter, 0.025 kg mass, 300 kPa modulus and 960 Hz on Isaac Sim 5.1. These are explicit feasibility parameters, not general physical defaults.",
+    "For physical contact regions choose node_source: collision. A volume simulation cage may extend beyond its real collision surface. Node identity and measurement source stay fixed during each run.",
+    "Geometry changes require new region, joint-frame and clearance checks. Material compliance, friction, solver cost and resolution must be checked again.",
+    "For surface-versus-volume intrusion checks the cooked collision boundary must be closed and conforming: force_conforming:false produced nonmanifold boundary edges, so recook with force_conforming:true before using this checker. The shipped cord_physics.json keeps force_conforming:false because it checks only rigid-versus-volume intrusion; this entry does not certify inter-deformable penetration."
+  ],
+  "checks": [
+    "Track the same middle collision nodes while support is withdrawn; observe bending of the same end nodes and release after jaw opening.",
+    "Check actual joint tracking, collision-surface floor clearance, tetrahedral quality and cooked-rigid node intrusion; preserve scope limitations.",
+    "Check static settling separately (final 0.5 s node excursion at most 1 mm, node-centroid excursion at most 0.5 mm) and retain complete velocity diagnostics."
+  ],
+  "limitations": [
+    "Example fixture, not autonomous construction or formal qualification.",
+    "No physical spring clip, robot grasp, guide threading or combined cloth interaction qualified by this example.",
+    "No calibrated rope stretch/torsion, arbitrary aspect ratio, knot or universal self-contact claim.",
+    "Node intrusion does not certify triangle crossing or continuous collision.",
+    "The minimal fixture omits a detailed visible actuator carriage; add appropriate structural mounting when required."
+  ],
+  "source_files": {
+    "cord_blender.py": {
+      "path": "recipes/continuous_cord/cord_blender.py"
+    },
+    "cord_physics.json": {
+      "path": "recipes/continuous_cord/cord_physics.json"
+    },
+    "cord_plan.json": {
+      "path": "recipes/continuous_cord/cord_plan.json"
+    },
+    "cord_checks.json": {
+      "path": "recipes/continuous_cord/cord_checks.json"
+    }
+  }
+}

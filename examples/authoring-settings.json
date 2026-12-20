@@ -1,0 +1,19 @@
+{
+  "profiles": [],
+  "authoring": {
+    "agent": {
+      "backend": "codex",
+      "executable": "/absolute/path/to/codex",
+      "model": "gpt/gpt-6-astra",
+      "effort": "high",
+      "connection": "chatgpt"
+    },
+    "critics": {},
+    "blender_binary": "/absolute/path/to/blender",
+    "sim_python": "/absolute/path/to/native-env/bin/python",
+    "timeout": 600,
+    "build_timeout": 180,
+    "native_timeout": 1800,
+    "gpu": "0"
+  }
+}

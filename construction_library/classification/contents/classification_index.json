@@ -1,0 +1,38 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "content.classification_index",
+  "version": "0.0.0",
+  "kind": "content_group",
+  "matches": {
+    "content_group": "classification_index"
+  },
+  "requires": [],
+  "meaning": "Physical types and capabilities; maps user descriptions to candidate entries without treating names as proof of mechanics.",
+  "execution": "No tool, policy action or numerical profile is invoked by reading this record.",
+  "qualification": "Directory membership is not implementation or native validation.",
+  "member_kinds": [
+    "physical_type",
+    "interaction_capability"
+  ],
+  "member_entries": [
+    "interaction.clamp_release",
+    "interaction.connect_separate",
+    "interaction.contain",
+    "interaction.deform_manipulate",
+    "interaction.fluid_transfer",
+    "interaction.grasp_release",
+    "interaction.insert_thread",
+    "interaction.open_actuate",
+    "interaction.slide_roll",
+    "interaction.support_load",
+    "physics.liquid",
+    "physics.rigid",
+    "physics.sheet_deformable",
+    "physics.slender_flexible",
+    "physics.volume_deformable"
+  ],
+  "population": "Entries available with their individually stated scope.",
+  "member_policy": "Links describe content; they do not automatically select, apply or execute it.",
+  "implementation_state": "Classification only; member entries state their own implementation scope.",
+  "related_entries": []
+}

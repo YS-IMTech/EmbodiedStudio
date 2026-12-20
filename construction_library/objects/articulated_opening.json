@@ -1,0 +1,46 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.articulated_opening",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "articulated_opening",
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.rigid",
+    "recipe.jointed_rigid"
+  ],
+  "example_names": [
+    "doors",
+    "lids",
+    "drawers",
+    "levers"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "base",
+    "moving leaf or carriage",
+    "handle",
+    "hinge or slider",
+    "stops"
+  ],
+  "before_modeling": [
+    "Keep moving parts separate and build their actual sweep or slide clearance before configuring joints.",
+    "Joint anchors and axes follow assembled geometry. Match free/world-mounted trees to the method contract.",
+    "Passive joints, spring return and motor drive are distinct. Use finite effort and physical units."
+  ],
+  "interactions": [
+    "open_actuate",
+    "contain"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "joint frames",
+    "travel limits",
+    "aperture",
+    "actuation contact",
+    "installation frame"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

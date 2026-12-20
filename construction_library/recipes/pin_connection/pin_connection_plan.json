@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "phases": [
+    {
+      "duration_s": 0.5,
+      "targets": {}
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Insert": 0.1
+      }
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Lower": -0.032
+      }
+    },
+    {
+      "duration_s": 1,
+      "targets": {}
+    },
+    {
+      "duration_s": 1,
+      "targets": {
+        "/Scene/Insert": 0
+      }
+    },
+    {
+      "duration_s": 2,
+      "targets": {}
+    }
+  ],
+  "rigid_observations": {
+    "free_bodies": [
+      "/Scene/Socket"
+    ],
+    "contact_pairs": {
+      "connection": [
+        "/Scene/Pin",
+        "/Scene/Socket"
+      ]
+    }
+  }
+}

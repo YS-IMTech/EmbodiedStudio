@@ -1,0 +1,32 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "recipe.fabric_quality",
+  "version": "0.0.0",
+  "kind": "construction_recipe",
+  "matches": {
+    "physical_type": "sheet_deformable",
+    "mechanism": "textile_surface_quality"
+  },
+  "requires": [
+    "physics.sheet_deformable"
+  ],
+  "name": "Explicit textile bending, native render skin and woven detail",
+  "guidance": [
+    "Read construction_library/guides/deformables/fabric-authoring.md. Keep native contact/friction grasping and author no attachment. Declare grasp_attachment: true on a surface body only where a measured friction pinch cannot hold the task's static load or the pulls its rules expect; the platform then holds the nodes a closed, settled R1 Pro or ARX X5 jaw pinches until the jaw opens.",
+    "bending_rigidity_n_m is in N*m and is divided by thickness cubed into the native coefficient.",
+    "Use distinct values for a towel, sheet or bag wall. Object names inform material interpretation but do not automatically dispatch physics.",
+    "An initial local calibration anchor is 1e-5 N*m for a 1 mm, 250 g/m2 cotton-like surface; this is not a universal textile specification or official cotton default.",
+    "Model input-specific holes, layers, seams and loops. Resolve thin features locally. Do not convert the physical surface into a double-sided collision shell.",
+    "Optional render_surface adds visible thickness and smooth shading through native skinning; physical simulation and collision triangles remain unchanged.",
+    "Use the shared appearance_blender.fabric_detail helper for optional plain_weave, canvas or terry normal shading; preserve the required base colors and task marks.",
+    "Inspect a native close view, a short relevant motion and independent reload/reset. Natural folds are allowed; no all-node-rest gate or complete success controller.",
+    "Textile construction requires at least 3 simulation seconds per independent reset/replay episode, calculated as steps multiplied by dt. This is an engineering observation minimum, not a stillness or full-task success requirement.",
+    "The independent appearance review also sees both evolved native images. Investigate material uncommanded collapse, support penetration, or lost required parts before decoration; distinguish these from natural drape or small numerical motion."
+  ],
+  "references": [
+    {
+      "title": "PhysX 107.3 surface bending and graphics binding",
+      "url": "https://docs.omniverse.nvidia.com/kit/docs/omni_physics/107.3/dev_guide/deformables_beta/deformable_beta.html"
+    }
+  ]
+}

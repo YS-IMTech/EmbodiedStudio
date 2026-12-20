@@ -1,0 +1,41 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.support_surface",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "support_surface",
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.rigid",
+    "recipe.rigid_openings"
+  ],
+  "example_names": [
+    "tables",
+    "shelves",
+    "platforms"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "load surface",
+    "base or legs",
+    "optional raised rim"
+  ],
+  "before_modeling": [
+    "Preserve the usable support area and required access from robot fingers and cameras.",
+    "Use physical thickness and explicit static/dynamic support choice; identify whether the support itself must move."
+  ],
+  "interactions": [
+    "support_load",
+    "slide_roll"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "contact-bearing region",
+    "surface normal",
+    "support top height",
+    "load footprint"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

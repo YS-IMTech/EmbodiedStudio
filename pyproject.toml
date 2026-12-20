@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "embodied-studio"
+dynamic = ["version"]
+description = "Autonomous robot simulation task authoring and reproducible evaluation"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Embodied Studio contributors" }]
+dependencies = [
+    "numpy>=2,<3", "PyYAML>=6,<7", "Pillow>=10,<13", "jsonschema>=4,<5",
+    "keyring>=25,<26", "websockets>=15,<16", "msgpack>=1,<2", "msgpack-numpy>=0.4,<0.5", "pydantic>=2,<3",
+]
+
+[project.optional-dependencies]
+huggingface = ["huggingface-hub>=0.26,<2"]
+
+[project.scripts]
+embodied-studio = "embodied_studio.__main__:main"
+
+[tool.hatch.version]
+path = "src/embodied_studio/__init__.py"
+
+# The wheel holds the package and, below embodied_studio/resources/data, the folders Studio reads when it runs from an
+# installation. An editable install puts src on the import path, and Studio reads those folders in the checkout.
+[tool.hatch.build.targets.wheel]
+only-include = ["src/embodied_studio", "configs", "construction_library", "docs", "examples/template"]
+dev-mode-dirs = ["src"]
+
+[tool.hatch.build.targets.wheel.sources]
+"src" = ""
+"configs" = "embodied_studio/resources/data/configs"
+"construction_library" = "embodied_studio/resources/data/construction_library"
+"docs" = "embodied_studio/resources/data/docs"
+"examples/template" = "embodied_studio/resources/data/examples/template"
+
+# The source archive holds every file git does not ignore, except the native dependency sources.
+[tool.hatch.build.targets.sdist]
+exclude = ["/third_party", "/.gitmodules"]

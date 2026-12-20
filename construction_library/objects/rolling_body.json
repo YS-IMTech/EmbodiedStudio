@@ -1,0 +1,44 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.rolling_body",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "rolling_body",
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.rigid",
+    "recipe.rigid_payload_contact"
+  ],
+  "related_entries": [
+    "recipe.rigid_rotation"
+  ],
+  "example_names": [
+    "balls",
+    "wheels",
+    "cylinders"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "rolling contact surface",
+    "optional axle"
+  ],
+  "before_modeling": [
+    "Preserve curvature and collision continuity at the required scale.",
+    "A free ball and an axle-mounted wheel have different constraints; infer from the input.",
+    "Read angular velocity with displacement and contact to distinguish rolling from sliding or teleportation."
+  ],
+  "interactions": [
+    "slide_roll",
+    "support_load"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "radius or curvature",
+    "rolling axis when defined",
+    "mass and inertia",
+    "contact path"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

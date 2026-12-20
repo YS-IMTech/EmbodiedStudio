@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "liquid_checks": [
+    {
+      "id": "floor",
+      "kind": "minimum_z",
+      "plane_z_m": 0,
+      "tolerance_m": 0.001
+    },
+    {
+      "id": "moved",
+      "kind": "displacement",
+      "minimum_m": 0.1
+    }
+  ],
+  "joint_checks": [
+    {
+      "id": "upright",
+      "joint": "/Scene/Joints/Tilt",
+      "phase": 0,
+      "target": 0,
+      "tolerance": 0.06,
+      "max_speed": 0.08,
+      "duration_s": 0.5
+    },
+    {
+      "id": "tilted",
+      "joint": "/Scene/Joints/Tilt",
+      "phase": 2,
+      "target": 1.92,
+      "tolerance": 0.06,
+      "max_speed": 0.08,
+      "duration_s": 0.5
+    }
+  ],
+  "phase_checks": [
+    {
+      "id": "initial_retained",
+      "phase": 0,
+      "region": "source",
+      "minimum_fraction": 0.99,
+      "maximum_fraction": 1,
+      "duration_s": 0.5
+    },
+    {
+      "id": "received",
+      "phase": 2,
+      "region": "receiver",
+      "minimum_fraction": 0.9,
+      "maximum_fraction": 1,
+      "duration_s": 0.5
+    }
+  ]
+}

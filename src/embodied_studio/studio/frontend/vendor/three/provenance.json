@@ -1,0 +1,24 @@
+{
+  "name": "three",
+  "version": "0.180.0",
+  "files": {
+    "three.module.js": {
+      "source": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js",
+      "rewrite": "Both imports of \"./three.core.min.js\" read \"./three.core.js\"."
+    },
+    "three.core.js": {
+      "source": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js"
+    },
+    "OrbitControls.js": {
+      "source": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js",
+      "rewrite": "The import of 'three' reads './three.module.js'."
+    },
+    "RoomEnvironment.js": {
+      "source": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/environments/RoomEnvironment.js",
+      "rewrite": "The import of 'three' reads './three.module.js'."
+    },
+    "LICENSE": {
+      "source": "https://cdn.jsdelivr.net/npm/three@0.180.0/LICENSE"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+# Replace this example with your task and include the referenced PNG or video in the ZIP.
+task:
+  title: Put the cup in the tray
+references:
+  - file: references/initial.png
+scene:
+  description: A cup starts on the left side of the table. An empty tray is on the right.
+robots:
+  - preset: arx_x5
+evaluation:
+  goal: The cup stands inside the tray.
+  episode:
+    max_action_steps: 1000
+  policy_inputs:
+    instruction: Put the cup upright in the tray.
+
+# Optional fields
+# task.id identifies a task across saved versions.
+# references may include detail, goal or demonstration media. With multiple
+# files, give each an id and mark at least one as initial. An initial video
+# needs frame_time_s. Construction references are private by default.
+# scene.interactions accepts items with description and an optional id.
+# robots accepts one or two entries, with optional id, active_arms and setup.
+# evaluation.rules describes action order, observation stages, resets or endings.
+# evaluation.scoring.description specifies custom scoring. Without it, success
+# earns 100 and failure earns 0.
+# evaluation.episode accepts optional limits and frequencies. One shared
+# control interval counts once in a cooperative task.
+# evaluation.policy_inputs.vlm_context can select goal_reference_ids and
+# demonstration_reference_ids from references, when the policy supports them.
+# attachments accepts items with a relative file path and description.

@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "robot": "arx_x5",
+  "base_pose": [
+    0,
+    -0.32,
+    0,
+    0.7071067811865476,
+    0,
+    0,
+    0.7071067811865476
+  ],
+  "initial_joints": {
+    "joint1": 0,
+    "joint2": 0,
+    "joint3": 0,
+    "joint4": 0,
+    "joint5": 0,
+    "joint6": 0,
+    "joint7": 0.044,
+    "joint8": 0.044
+  },
+  "settle_steps": 120,
+  "max_motion_steps": 2400,
+  "motions": [
+    {
+      "name": "above_center",
+      "flange_pose": [
+        0,
+        -0.1,
+        0.35,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ]
+    },
+    {
+      "name": "above_right",
+      "flange_pose": [
+        0.15,
+        -0.1,
+        0.35,
+        0.5,
+        -0.5,
+        0.5,
+        0.5
+      ]
+    }
+  ]
+}

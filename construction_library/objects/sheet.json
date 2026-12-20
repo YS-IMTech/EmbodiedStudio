@@ -1,0 +1,53 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.sheet",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "sheet",
+    "physical_type": "sheet_deformable"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.sheet_deformable",
+    "recipe.surface_deformable_beta",
+    "recipe.deformable_contact"
+  ],
+  "example_names": [
+    "towels",
+    "cloth panels",
+    "shirts",
+    "trousers"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "simulation surface",
+    "render surface",
+    "material regions",
+    "edges",
+    "openings or seams when required"
+  ],
+  "before_modeling": [
+    "A garment's topology and a rectangular towel are not interchangeable just because both deform as sheets.",
+    "Choose mesh resolution for the required bends, contacts and layers; preserve holes, seams and local thickness assumptions.",
+    "Map render/collision/simulation roles explicitly for the selected API; volume cages are not surface cloth.",
+    "Check layer overlap and contact during folding. Reduced projected area alone also describes crumpling."
+  ],
+  "interactions": [
+    "deform_manipulate",
+    "clamp_release",
+    "grasp_release",
+    "contain"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "rest nodes/topology",
+    "edge or corner roles",
+    "thickness assumptions",
+    "layer regions",
+    "self-contact"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence.",
+  "related_entries": [
+    "recipe.sheet_fold_correspondence"
+  ]
+}

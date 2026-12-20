@@ -1,0 +1,45 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.liquid_population",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "liquid_population",
+    "physical_type": "liquid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.liquid",
+    "recipe.pbd_liquid",
+    "recipe.actuated_liquid"
+  ],
+  "example_names": [
+    "contained liquid",
+    "pourable liquid"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "particle population",
+    "shared particle system",
+    "material",
+    "source and receiver solids"
+  ],
+  "before_modeling": [
+    "Particle spacing, mass/density, solver offsets and vessel wall scale form one consistent discretization.",
+    "Particles that must interact need compatible/shared systems. Record the conserved population and initial quantity.",
+    "Keep source, receiver and spill measurements separate and attached to the appropriate physical frames.",
+    "A rendered liquid surface does not establish correct particle containment or transfer."
+  ],
+  "interactions": [
+    "fluid_transfer",
+    "contain"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "particle rest positions",
+    "mass or count",
+    "spacing",
+    "source/target regions",
+    "solid coupling"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

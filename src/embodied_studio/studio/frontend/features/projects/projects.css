@@ -1,0 +1,21 @@
+.project-row{display:flex;align-items:center;position:relative;border-radius:5px;margin-bottom:4px}
+.project-row.active{background:var(--soft)}
+.project-row>.project{flex:1;min-width:0;margin:0;background:transparent}
+.project-actions{border:0;padding:0;margin:0 7px 0 0;position:static}
+.project-actions>summary{list-style:none;font-size:21px;line-height:28px;width:28px;text-align:center;color:#777;border-radius:4px}
+.project-actions>summary::-webkit-details-marker{display:none}
+.project-actions>summary:hover,.project-actions[open]>summary{background:#eee;color:#111}
+.project-delete-action{position:absolute;right:6px;top:calc(100% - 2px);z-index:20;background:white;box-shadow:0 5px 18px #0001;border-radius:5px;padding:10px 16px;white-space:nowrap;font-size:11px}
+#delete-project-dialog{inset:0;margin:auto;width:470px;height:fit-content;max-height:calc(100vh - 40px);padding:30px;border-radius:10px}
+#delete-project-dialog::backdrop{background:#2223;backdrop-filter:blur(3px)}
+#delete-project-title{font:28px Georgia,"Songti SC",serif;margin:12px 0 20px}
+#delete-project-name{font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.delete-scope{padding-left:18px;font-size:12px;line-height:1.85;color:#666}
+.delete-scope li+li{margin-top:6px}
+#delete-project-warning{font-size:12px;color:#333;border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+#delete-project-details{font-size:11px;color:#888}
+#delete-project-details details{margin-top:12px;padding-top:12px}
+#delete-project-details pre{font-size:10px;max-height:140px;overflow:auto}
+#delete-project-error{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#444}
+#delete-project-error:empty{display:none}
+#delete-project-dialog .dialog-actions{flex-wrap:wrap;margin-top:24px}

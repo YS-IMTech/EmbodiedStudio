@@ -1,0 +1,48 @@
+{
+  "document_type": "construction-library-entry",
+  "id": "object.spring_clamp",
+  "version": "0.0.0",
+  "kind": "object_structure",
+  "matches": {
+    "structure": "spring_clamp",
+    "physical_type": "rigid"
+  },
+  "requires": [
+    "foundation.workflow",
+    "physics.rigid",
+    "recipe.jointed_rigid",
+    "recipe.deformable_contact"
+  ],
+  "example_names": [
+    "clips",
+    "spring clamps",
+    "contact jaws"
+  ],
+  "names_are_eligibility_rules": false,
+  "component_roles": [
+    "two jaws",
+    "pressure tabs",
+    "pivot",
+    "return spring",
+    "mount when required"
+  ],
+  "before_modeling": [
+    "Pressure tabs must mechanically open the target contact gap through the real joint.",
+    "Place finite-force spring return at the joint; contact pads hold the payload through actual contact.",
+    "Mount only the component specified as retained. Do not attach a towel or gripped object to fake retention.",
+    "Check both jaws' geometry, opening range, maintained hold and release with the intended target representation."
+  ],
+  "interactions": [
+    "clamp_release",
+    "grasp_release",
+    "open_actuate"
+  ],
+  "asset_values_to_derive_or_confirm": [
+    "jaw contact regions",
+    "pivot frames",
+    "pressure lever arms",
+    "closed/open aperture",
+    "spring effort"
+  ],
+  "qualification": "Construction guidance; native behavior and task combinations require their own evidence."
+}

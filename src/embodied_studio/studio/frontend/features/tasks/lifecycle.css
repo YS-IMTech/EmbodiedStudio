@@ -1,0 +1,50 @@
+.lifecycle-banner {padding:16px 20px; margin:16px 0; border:1px solid #d5d9d3; background:#f5f8f3; border-radius:8px; line-height:1.6}
+.lifecycle-actions {display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+.lifecycle-warning {color:#854419}
+.review-history-entry {padding:12px 0; border-bottom:1px solid #e5e5e2}
+.review-history-entry button {display:block; margin:8px 0; font-size:13px}
+#fixed-versions {margin-top:24px}
+#bundle-dialog {inset:0; margin:auto; height:fit-content; max-width:620px; width:calc(100vw - 48px);
+  max-height:calc(100vh - 48px); max-height:calc(100dvh - 48px);
+  border:1px solid #ddd; border-radius:12px; padding:28px}
+#bundle-dialog::backdrop {background:#0005}
+#bundle-dialog h2 {margin-top:0}
+#bundle-import-progress {width:100%; height:10px; accent-color:#263b2c; margin:18px 0}
+#bundle-import-status {line-height:1.6; min-height:3em; overflow-wrap:anywhere}
+#bundle-import-form label {display:block; margin:16px 0 8px}
+#bundle-import-form input {width:100%; box-sizing:border-box}
+#bundle-dialog .dialog-top {display:flex; justify-content:space-between; align-items:start}
+.bundle-success-icon {display:grid; place-items:center; width:44px; height:44px; margin:24px 0 16px;
+  border-radius:50%; background:#edf5ed; color:#376442; font-size:24px}
+#bundle-result-message {line-height:1.7}
+.bundle-result-details {margin:22px 0; padding:16px 18px; background:#f7f8f6; border-radius:8px}
+.bundle-result-details > div {display:grid; grid-template-columns:85px minmax(0,1fr); gap:12px; padding:7px 0}
+.bundle-result-details dt {color:#777; font-size:12px}
+.bundle-result-details dd {margin:0; font-size:14px; font-weight:600; overflow-wrap:anywhere}
+#bundle-result-status {line-height:1.6; color:#854419; overflow-wrap:anywhere}
+#bundle-result-status:empty {display:none}
+.review-current-label {font-weight:600; margin-top:20px}
+#project-load-status {padding:24px 0; color:#666; line-height:1.6}
+#project-load-status button {margin-top:8px}
+#project-workflow[data-project-loading="true"] > :not(#stage-tabs):not(#project-load-status) {display:none!important}
+#toggle-project-navigation {display:none}
+@media(max-width:680px) {
+  #toggle-project-navigation {display:block}
+  .sidebar.navigation-open {display:flex; top:62px; width:min(300px,80vw); background:white;
+    z-index:20; box-shadow:10px 0 30px #0002}
+}
+
+#task-card-heading {margin:0 0 16px; font-size:13px}
+.task-side {min-width:0}
+#task-review-panel {padding-top:4px}
+#task-review-panel .task-version {margin-top:12px; font-family:inherit; font-weight:600; overflow-wrap:anywhere}
+#task-review-panel .review-state {font-size:12px; line-height:1.65; color:#555}
+#task-card-detail {line-height:1.65; overflow-wrap:anywhere; white-space:pre-line}
+#fixed-versions {padding-top:20px; border-top:1px solid var(--line)}
+#fixed-versions > summary {cursor:pointer; font-size:12px; color:#666}
+.task-history-row {display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 0; border-bottom:1px solid var(--line)}
+.task-history-row > div {min-width:0; overflow-wrap:anywhere}
+.task-history-row strong {font-size:12px}
+.task-side .task-history-row p {margin:5px 0 0; font-size:11px}
+.task-side .task-history-row button {width:auto; margin:0; flex:none}
+.task-side #return-current-task {margin:0 0 8px; text-align:left; padding-left:0}
