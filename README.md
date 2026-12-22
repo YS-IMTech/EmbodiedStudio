@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://arxiv.org/abs/XXXX.XXXXX"><img src="https://img.shields.io/badge/Paper-arXiv-B31B1B" alt="Paper"></a>
+  <a href="https://arxiv.org/abs/2612.33569"><img src="https://img.shields.io/badge/Paper-arXiv-B31B1B" alt="Paper"></a>
   <a href="https://ys-imtech.github.io/projects/EmbodiedStudio/"><img src="https://img.shields.io/badge/Project-Page-2EA44F" alt="Project Page"></a>
   <a href="https://youtu.be/AKK5g35z9WU"><img src="https://img.shields.io/badge/Demo-YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="Demo Video"></a>
   <a href="https://huggingface.co/datasets/ysmikey/RoboCha-40"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Benchmark-RoboCha--40-FFD21E" alt="RoboCha-40"></a>
@@ -91,7 +91,7 @@ Embodied Studio takes a robot task from a short specification to an evaluated ML
 @article{yang2026embodiedstudio,
   title={Embodied Studio: Benchmarking Robot-Use Agents with Agent-Driven Task Generation},
   author={Yang, Shuai and Wang, Tianyu and Gu, Jiuxiang and Liu, Shaoteng and Jiang, Hanwen and Li, Haodong and Liu, Xiangyan and Wu, Tong and Ge, Chongjian},
-  journal={arXiv preprint arXiv:XXXX.XXXXX},
+  journal={arXiv preprint arXiv:2612.33569},
   year={2026}
 }
 ```
