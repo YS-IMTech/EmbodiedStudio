@@ -19,6 +19,7 @@
   <a href="https://youtu.be/AKK5g35z9WU"><img src="https://img.shields.io/badge/Demo-YouTube-FF0000?logo=youtube&amp;logoColor=white" alt="Demo Video"></a>
   <a href="https://huggingface.co/datasets/ysmikey/RoboCha-40"><img src="https://img.shields.io/badge/%F0%9F%A4%97%20Benchmark-RoboCha--40-FFD21E" alt="RoboCha-40"></a>
   <a href="https://ys-imtech.github.io/projects/EmbodiedStudio/docs/"><img src="https://img.shields.io/badge/Documentation-Embodied%20Studio-0A66C2" alt="Documentation"></a>
+  <img src="https://visitor-badge.laobi.icu/badge?page_id=YS-IMTech.EmbodiedStudio" alt="Visitors">
 </p>
 
 <p align="center">
