@@ -82,7 +82,7 @@ Embodied Studio takes a robot task from a short specification to an evaluated ML
 ### Leaderboard
 
 <p align="center">
-  <img src="docs/assets/img/readme/leaderboard.webp" width="840" alt="RoboCha-40 leaderboard of ten MLLMs, as success rate and mean task score: 1. GPT-6.3 Astra 55.0%, 69.6; 2. Claude Fable 5.2 40.0%, 52.3; 3. GPT-6.2 Astra 37.5%, 53.8; 4. Gemini 4 Neon 35.0%, 47.4; 5. GPT-6.2 Sol 27.5%, 40.5; 6. GPT-6 Astra 20.0%, 34.9; 7. Claude Opus 5.5 12.5%, 23.2; 8. GPT-6.1 Terra 10.0%, 28.9; 9. Kimi K3.1 0.0%, 5.0; 10. Grok 4.7 0.0%, 3.7.">
+  <img src="docs/assets/img/readme/leaderboard.webp" width="840" alt="RoboCha-40 leaderboard of eleven MLLMs, as success rate and mean task score: 1. GPT-6.3 Astra 55.0%, 69.6; 2. Claude Opus 5.6 52.5%, 69.9; 3. Claude Fable 5.2 40.0%, 52.3; 4. GPT-6.2 Astra 37.5%, 53.8; 5. Gemini 4 Neon 35.0%, 47.4; 6. GPT-6.2 Sol 27.5%, 40.5; 7. GPT-6 Astra 20.0%, 34.9; 8. Claude Opus 5.5 12.5%, 23.2; 9. GPT-6.1 Terra 10.0%, 28.9; 10. Kimi K3.1 0.0%, 5.0; 11. Grok 4.7 0.0%, 3.7.">
 </p>
 
 ## Citation
