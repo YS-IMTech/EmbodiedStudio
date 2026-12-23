@@ -164,11 +164,6 @@ def provider_for(settings):
     raise ValueError(NO_CONNECTION)
 
 
-def runtime_provider(settings):
-    provider = provider_for(settings)
-    return {"chatgpt": "openai", "openai": "openai-compatible"}.get(provider, provider)
-
-
 def validate_compatible_connection(value):
     from urllib.parse import urlsplit
 
@@ -237,9 +232,25 @@ _PUBLIC_FIELDS = (*_IDENTITY_FIELDS, "label", "native_image_limit")
 # The optional fields of a new connection, beside its id, label, provider, AWS profile and region.
 _CREATE_OPTIONS = ("base_url", "env_key", "native_image_limit", "preset", "api_key", "model_family")
 MODEL_CHECKS = "model-checks.json"
-# Where a recorded per-model image limit comes from: a measurement at verification, or a refusal.
-IMAGE_LIMIT_SOURCES = ("measured", "refused")
+# Where a recorded per-model limit comes from: a measurement at qualification, or a refusal.
+LIMIT_SOURCES = ("measured", "refused")
+# The recorded per-model limits: images per request and image bytes per request.
+LIMIT_FIELDS = ("images", "image_bytes")
 _CHECKS_LOCK = threading.Lock()
+
+
+def recorded_qualification(settings):
+    """The qualification a local selection runs under: the client release that passed it and when, the images
+    the client kept through its compaction and the model's limits; None where this host records none."""
+    if settings.get("connection") is None or "endpoint" in settings or not isinstance(settings.get("model"), str):
+        return None
+    try:
+        store = ConnectionStore()
+        check = store.checks_for(store.resolve(settings)).get(settings["model"])
+    except (OSError, ValueError):
+        return None
+    fields = ("client", "checked_at", "kept_after_compaction", *(field + "_limit" for field in LIMIT_FIELDS))
+    return {key: check[key] for key in fields if check.get(key) is not None} if check else None
 
 
 def connection_identity(connection):
@@ -490,7 +501,12 @@ class ConnectionStore:
         return path
 
     def checks_for(self, connection):
-        """Verification results recorded for this resolved connection definition."""
+        """Qualification results recorded for this resolved connection definition.
+
+        Per model: its family, whether it takes image input, the client release whose qualification passed
+        and the Thinking levels it passed with, the releases that passed earlier, the images the client kept
+        through the qualification's compaction, and the model's limits (images and image bytes per request).
+        """
         try:
             value = json.loads(self._checks_path(connection["id"]).read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -508,28 +524,46 @@ class ConnectionStore:
             if not isinstance(entry, dict):
                 continue
             efforts = entry.get("verified_efforts")
-            if (
+            if not (
                 isinstance(model, str)
                 and isinstance(entry.get("model_family"), str)
                 and isinstance(efforts, list)
                 and all(isinstance(e, str) for e in efforts)
                 and type(entry.get("image_input")) is bool
             ):
-                checks[model] = {
-                    key: entry.get(key) for key in ("model_family", "verified_efforts", "image_input", "checked_at")
-                }
-                limit = entry.get("image_limit")
+                continue
+            check = {key: entry.get(key) for key in ("model_family", "verified_efforts", "image_input", "checked_at")}
+            client = entry.get("client")
+            if isinstance(client, dict) and all(isinstance(client.get(k), str) for k in ("name", "version")):
+                check["client"] = {"name": client["name"], "version": client["version"]}
+            passed = entry.get("passed")
+            if isinstance(passed, dict):
+                check["passed"] = {k: v for k, v in passed.items() if isinstance(k, str) and isinstance(v, str)}
+            if type(entry.get("kept_after_compaction")) is int:
+                check["kept_after_compaction"] = entry["kept_after_compaction"]
+            for field in LIMIT_FIELDS:
+                limit = entry.get(field + "_limit")
                 if (
                     isinstance(limit, dict)
-                    and type(limit.get("images")) is int
-                    and limit["images"] > 0
-                    and limit.get("source") in IMAGE_LIMIT_SOURCES
+                    and type(limit.get(field)) is int
+                    and limit[field] > 0
+                    and limit.get("source") in LIMIT_SOURCES
+                    and type(limit.get("at_least", False)) is bool
                 ):
-                    checks[model]["image_limit"] = {k: limit.get(k) for k in ("images", "source", "recorded_at")}
+                    check[field + "_limit"] = {
+                        k: limit.get(k) for k in (field, "source", "at_least", "client_version", "recorded_at")
+                    }
+            checks[model] = check
         return checks
 
-    def record_model_check(self, identity, model, *, family, effort=None, image_input=True):
-        """Record one verification: ``effort`` passed with an image, or the model takes no image input."""
+    def record_model_check(
+        self, identity, model, *, family, effort=None, image_input=True, client_version=None, kept=None
+    ):
+        """Record one qualification: ``effort`` passed with ``client_version``, or the model takes no image input.
+
+        Thinking levels that passed with another client release no longer count; the releases that passed
+        stay listed, so that a failing release can name the last one that passed.
+        """
         connection = self.get(identity)
         if not isinstance(model, str) or not model or not isinstance(family, str):
             raise ValueError("Record a verified model ID and its client family")
@@ -538,43 +572,77 @@ class ConnectionStore:
             entry = checks.get(model)
             if entry is None or entry["model_family"] != family:
                 entry = {"model_family": family, "verified_efforts": [], "image_input": True}
+            checked_at = datetime.now(UTC).isoformat()
             if image_input is False:
                 entry = {**entry, "verified_efforts": [], "image_input": False}
             else:
-                efforts = [e for e in entry["verified_efforts"] if e != effort]
+                same = (entry.get("client") or {}).get("version") == client_version
+                efforts = [e for e in entry["verified_efforts"] if e != effort] if same else []
                 entry = {
                     **entry,
                     "image_input": True,
                     "verified_efforts": [*efforts, effort] if effort is not None else efforts,
                 }
-            entry["checked_at"] = datetime.now(UTC).isoformat()
+                if client_version is not None:
+                    from embodied_studio.models.client_settings import client_name
+
+                    entry["client"] = {"name": client_name(family), "version": client_version}
+                    entry["passed"] = {**entry.get("passed", {}), client_version: checked_at}
+                if kept is not None:
+                    entry["kept_after_compaction"] = kept
+            entry["checked_at"] = checked_at
             checks[model] = entry
             self._save_checks(identity, connection, checks)
         return entry
 
-    def record_image_limit(self, identity, model, *, family, images, source):
-        """Keep a model's image limit: measured when it was verified, or named when its endpoint refused.
+    def record_limits(self, identity, model, *, family, source, at_least=False, client_version=None, **limits):
+        """Keep a model's limits, ``images`` and ``image_bytes`` per request: measured at qualification, or shown
+        by a refusal.
 
-        A measurement replaces the earlier limit; a refusal only lowers it.
+        A measurement replaces the earlier value; a refusal only lowers it and stays with the client release
+        that measured it.
         """
-        if not isinstance(model, str) or not model or type(images) is not int or images < 1:
-            raise ValueError("Record a positive image limit for a model ID")
-        if source not in IMAGE_LIMIT_SOURCES:
-            raise ValueError("An image limit is measured or refused")
+        if not isinstance(model, str) or not model or not limits or set(limits) - set(LIMIT_FIELDS):
+            raise ValueError("Record a model ID and its images or image bytes per request")
+        if any(type(value) is not int or value < 1 for value in limits.values()):
+            raise ValueError("A limit is a positive whole number")
+        if source not in LIMIT_SOURCES:
+            raise ValueError("A limit is measured or refused")
         connection = self.get(identity)
         with _CHECKS_LOCK:
             checks = self.checks_for(connection)
             entry = checks.get(model)
             if entry is None or entry["model_family"] != family:
                 entry = {"model_family": family, "verified_efforts": [], "image_input": True}
-            known = (entry.get("image_limit") or {}).get("images")
-            if source == "refused" and known is not None and known <= images:
-                return entry
             recorded_at = datetime.now(UTC).isoformat()
-            entry = {**entry, "image_limit": {"images": images, "source": source, "recorded_at": recorded_at}}
+            for field, value in limits.items():
+                known = entry.get(field + "_limit") or {}
+                if source == "refused" and known.get(field) is not None and known[field] <= value:
+                    continue
+                entry = {
+                    **entry,
+                    field + "_limit": {
+                        field: value,
+                        "source": source,
+                        "at_least": at_least and source == "measured",
+                        "client_version": known.get("client_version") if source == "refused" else client_version,
+                        "recorded_at": recorded_at,
+                    },
+                }
             checks[model] = entry
             self._save_checks(identity, connection, checks)
         return entry
+
+    def forget_limits(self, identity, model):
+        """Drop a model's recorded limits, so that qualification measures them again unhindered."""
+        connection = self.get(identity)
+        with _CHECKS_LOCK:
+            checks = self.checks_for(connection)
+            entry = checks.get(model)
+            if entry is None or not any(field + "_limit" in entry for field in LIMIT_FIELDS):
+                return
+            checks[model] = {key: value for key, value in entry.items() if not key.endswith("_limit")}
+            self._save_checks(identity, connection, checks)
 
     def _save_checks(self, identity, connection, checks):
         directory = self.directory() / identity
@@ -751,9 +819,11 @@ def main(argv=None):
     create.add_argument("--base-url", help="HTTPS base URL of a compatible endpoint")
     create.add_argument("--env-key", help="Environment variable that holds the API key")
     create.add_argument(
-        "--native-image-limit", type=int, help="Lower image limit per request for this endpoint (default: the family's)"
+        "--native-image-limit",
+        type=int,
+        help="Lower image limit per request for this endpoint (default: the measured one)",
     )
-    from embodied_studio.models.client_versions import client_name
+    from embodied_studio.models.client_settings import client_name
     from embodied_studio.models.providers.selection import COMPATIBLE_ENDPOINT_FAMILIES
 
     create.add_argument(

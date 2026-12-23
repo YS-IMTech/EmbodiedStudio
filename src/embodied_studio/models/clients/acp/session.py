@@ -10,11 +10,18 @@ import shutil
 import signal
 import uuid
 
-from embodied_studio.models.client_settings import client_command
-from embodied_studio.models.client_versions import client_info, client_name, verified_clients
+from embodied_studio.models.client_settings import (
+    ClientCheckFailed,
+    agent_clients,
+    client_command,
+    client_info,
+    client_name,
+    command_version,
+)
 from embodied_studio.models.providers.registry import OFFICIAL_ROUTES, family_efforts
 from embodied_studio.models.providers.selection import ACP_FAMILIES, family_native, selection
 from embodied_studio.models.session.context import CHECK_FAILED, turn_signature
+from embodied_studio.models.session.image_limits import EndpointRejection, error_text, read_rejection, refused
 from embodied_studio.models.session.native_conversation import IMAGE_TYPES
 from embodied_studio.models.session.recovery import durable_json
 from embodied_studio.models.token_accounting import UsageLedger
@@ -84,7 +91,7 @@ def validate(settings):
         raise ValueError("Grok native idle timeout must be a positive integer")
     command = client_command(settings)
     if command is None and "endpoint" not in settings:
-        command = [verified_clients()[kind]["command"], *ACP_ARGUMENTS[kind]]
+        command = [agent_clients()[kind]["command"], *ACP_ARGUMENTS[kind]]
     if "endpoint" not in settings and (
         not isinstance(command, list)
         or not command
@@ -130,6 +137,37 @@ def prompt_parts(text, items):
     return parts
 
 
+def carried(capacity):
+    """The images and image bytes a turn's request carried by the capacity it started with: the images the session
+    held and the turn's own; None where one is unknown."""
+
+    def total(*values):
+        return sum(values) if all(type(value) is int for value in values) else None
+
+    return (
+        total(capacity.get("active_images"), capacity.get("pending_images")),
+        total(capacity.get("active_image_bytes"), capacity.get("pending_image_bytes")),
+    )
+
+
+async def slash_compact(owner):
+    """Compact with the client's public /compact command, as Kimi Code CLI and Grok CLI do; the compaction is
+    complete once the relay delivered the client's summary reply."""
+    start = len(owner.transport.records)
+    images, image_bytes = owner.transport.active_images, owner.transport.active_image_bytes
+    result, _ = await owner.rpc(
+        "session/prompt", {"sessionId": owner.persistent_thread_id, "prompt": [{"type": "text", "text": "/compact"}]}
+    )
+    if result.get("stopReason") != "end_turn":
+        raise RuntimeError("Native compaction command was not accepted")
+    summary = await owner.compaction_reply(start)
+    durable_json(
+        owner.workspace / f"compaction-{owner.operation.id}.json",
+        {"session_id": owner.persistent_thread_id, "native_command": "/compact", "summary_request": summary["id"]},
+    )
+    return {"method": "/compact", "before_images": images, "before_image_bytes": image_bytes, "after_images": None}
+
+
 def rate_limit_wait(records):
     """Seconds between each rate-limited request and the client's next one."""
     ordered = [r for r in records if "submitted_at" in r]
@@ -169,12 +207,16 @@ class ACPPolicySession:
     async def __aenter__(self):
         from embodied_studio.models.clients.acp.transport import NativeCLITransport
         from embodied_studio.models.connections import ConnectionStore
-        from embodied_studio.models.session.compaction import image_capacity
+        from embodied_studio.models.session.compaction import route_limits
 
         connection = require_compatible_route(ConnectionStore().resolve(self.settings))
-        # The session and its proxy read one per-request image limit: the family's, or the connection's lower one.
-        limit = image_capacity(self.settings, self.family, connection=connection)
-        self.connection = {**connection, "native_image_limit": limit}
+        # The session and its relay read one per-request image limit and one image-byte limit (see route_limits).
+        limits = route_limits(self.settings, connection=connection)
+        self.connection = {
+            **connection,
+            "native_image_limit": limits["images"],
+            "native_image_bytes_limit": limits["image_bytes"],
+        }
         from embodied_studio.models.connections import connection_secret
 
         key = connection_secret(self.connection)
@@ -196,9 +238,11 @@ class ACPPolicySession:
                 capacity.get("session_id") != self.persistent_thread_id
                 or capacity.get("model") != self.settings["model"]
                 or type(capacity.get("images")) is not int
+                or type(capacity.get("image_bytes")) is not int
             ):
                 raise ValueError("Missing or incompatible native capacity checkpoint")
             self.transport.active_images = capacity["images"]
+            self.transport.active_image_bytes = capacity["image_bytes"]
         self.endpoint = self.transport.start()
         self.stderr = (self.workspace / "acp-stderr.log").open("ab")
         self.transcript = (self.workspace / "acp-events.jsonl").open("a")
@@ -210,9 +254,8 @@ class ACPPolicySession:
         return self.workspace / "native-home"
 
     def configure(self):
-        from embodied_studio.models.client_versions import require_command_version
-
-        self.client_version = require_command_version(self.family, client_command(self.settings)[0])
+        command = client_command(self.settings)[0]
+        self.client_version = command_version(shutil.which(command) or command)
         home = self.native_home
         home.mkdir(exist_ok=True)
         # Neither provider keys nor unrelated account credentials reach the CLI.
@@ -257,7 +300,9 @@ class ACPPolicySession:
                     )
             elif value.get("id") == ident:
                 if "error" in value:
-                    raise RuntimeError(json.dumps(value["error"]))
+                    error = RuntimeError(json.dumps(value["error"]))
+                    error.client_error = value["error"]
+                    raise error
                 result = value.get("result", {})
                 if (
                     self.family == "grok"
@@ -303,7 +348,9 @@ class ACPPolicySession:
             {"protocolVersion": 1, "clientCapabilities": {}, "clientInfo": client_info()},
         )
         if not result.get("agentCapabilities", {}).get("promptCapabilities", {}).get("image"):
-            raise ValueError("Native CLI does not advertise image input")
+            raise ClientCheckFailed(
+                "Native CLI does not advertise image input", family=self.family, model=self.settings["model"]
+            )
         self.capabilities = result
         if self.resume:
             result, _ = await self.rpc(
@@ -321,20 +368,52 @@ class ACPPolicySession:
         if self.family == "gemini":
             await family_native(self.family).select_model(self, result)
 
-    def _unanswered(self, start, message):
-        """The error for a turn with no successful response: the endpoint's refusal explained, or ``message``."""
-        from embodied_studio.models.session.image_limits import refused
+    async def compaction_reply(self, start, timeout=300):
+        """The relay record of the client's compaction reply, once the relay delivered it to the client.
 
+        It is the first completed request after record ``start`` of this operation that answers no turn and
+        has text; a failed one fails the compaction.
+        """
+        until = asyncio.get_running_loop().time() + timeout
+        while True:
+            for record in self.transport.records[start:]:
+                if record.get("operation_id") != self.operation.id:
+                    continue
+                if record.get("check", {}).get("kind") != "auxiliary":
+                    continue
+                if record.get("state") == "failed":
+                    raise RuntimeError("Native compaction request failed")
+                if record.get("state") == "completed" and (record.get("response_text") or "").strip():
+                    return record
+            if self.process.returncode is not None:
+                raise RuntimeError("Native process exited during compaction")
+            if asyncio.get_running_loop().time() >= until:
+                raise RuntimeError("Native compaction reply did not arrive")
+            await asyncio.sleep(0.1)
+
+    def _unanswered(self, start, message, answer=None, sent=None):
+        """The error for a turn with no successful response: a refusal explained (``_refusal``), or ``message``."""
+        return self._refusal(start, answer, sent) or RuntimeError(message)
+
+    def _refusal(self, start, text=None, sent=None):
+        """The endpoint's last refusal of this operation since record ``start``, else the client's own refusal of
+        the turn in ``text``, its answer or error (``sent``: what the request carried, see ``carried``), explained;
+        or None.
+        """
         refusals = [
             r
             for r in self.transport.records[start:]
             if r.get("operation_id") == self.operation.id and r.get("rejection")
         ]
-        if not refusals:
-            return RuntimeError(message)
-        last = refusals[-1]
+        if refusals:
+            last = refusals[-1]
+            rejection, images, size = last["rejection"], last.get("images"), last.get("image_bytes")
+        elif rejection := read_rejection(text):
+            images, size = sent or (None, None)
+        else:
+            return None
         connection, model = self.settings.get("connection"), self.settings.get("model")
-        return refused(connection, model, self.family, last["rejection"], images=last.get("images"))
+        return refused(connection, model, self.family, rejection, images=images, image_bytes=size)
 
     async def decide(self, text, image_paths, schema, *, timeout, content_items=None, after_compaction=None):
         """One decision turn of ``content_items`` (text and image data URLs). ``after_compaction`` is the same
@@ -372,25 +451,45 @@ class ACPPolicySession:
         operation_start = len(self.transport.records)
 
         async def run():
-            from embodied_studio.models.session.compaction import exceeds_image_limit, image_threshold
+            from embodied_studio.models.session.compaction import (
+                exceeds_image_bytes,
+                exceeds_image_limit,
+                image_threshold,
+            )
 
             await self.start()
             items, parts = content_items, prompt_parts(text, content_items)
             later = None if after_compaction is None else prompt_parts(text, after_compaction)
             images = sum(p["type"] == "image" for p in parts)
+            pending_bytes = sum(len(p["data"]) for p in parts if p["type"] == "image")
             ceiling = self.connection["native_image_limit"]
+            byte_ceiling = self.connection["native_image_bytes_limit"]
             threshold = image_threshold(self.settings, ceiling)
+            active, active_bytes = self.transport.active_images, self.transport.active_image_bytes
             diagnostic["native_capacity"] = {
-                "active_images": self.transport.active_images,
+                "active_images": active,
+                "active_image_bytes": active_bytes,
                 "pending_images": images,
+                "pending_image_bytes": pending_bytes,
                 "image_threshold": threshold,
                 "request_image_limit": ceiling,
+                "request_image_bytes_limit": byte_ceiling,
             }
             largest = max(images, sum(p["type"] == "image" for p in later or ()))
-            if exceeds_image_limit(0, largest, ceiling) or exceeds_image_limit(0, largest, threshold):
+            largest_bytes = max(pending_bytes, sum(len(p["data"]) for p in later or () if p["type"] == "image"))
+            if (
+                exceeds_image_limit(0, largest, ceiling)
+                or exceeds_image_limit(0, largest, threshold)
+                or exceeds_image_bytes(0, largest_bytes, byte_ceiling)
+            ):
                 raise ValueError("Single observation exceeds configured image limit")
+            over_bytes = exceeds_image_bytes(active_bytes, pending_bytes, byte_ceiling)
+            if over_bytes and threshold is None:
+                raise ValueError(
+                    "Projected request exceeds the route's image limit; configure an image compaction threshold"
+                )
             compaction = None
-            if self.compaction_due or exceeds_image_limit(self.transport.active_images, images, threshold):
+            if self.compaction_due or over_bytes or exceeds_image_limit(active, images, threshold):
                 # The client's own compaction; its later requests still pass the relay's image checks.
                 compaction = await family_native(self.family).compact(self)
                 checks["compactions"].append(compaction)
@@ -400,10 +499,6 @@ class ACPPolicySession:
             decision_start = len(self.transport.records)
             sent = ([{"type": "text", "text": text}] if text else []) + list(items)
             self.current_turn = {"kind": "decision", **turn_signature(sent), "schema": schema}
-            if self.family == "kimi":
-                from embodied_studio.models.providers.kimi.native import begin_prompt
-
-                begin_prompt(self, parts)
             result, answer = await self.rpc("session/prompt", {"sessionId": self.persistent_thread_id, "prompt": parts})
             if result.get("stopReason") != "end_turn":
                 raise RuntimeError("Native decision did not end normally")
@@ -422,7 +517,12 @@ class ACPPolicySession:
             if not records or not self.transport.accepting:
                 # A turn the relay closed is not answered, even when one of its requests completed before the
                 # refusal (agy's retry after an empty reply, for one).
-                raise self._unanswered(decision_start, "No successful model request carried the current turn")
+                raise self._unanswered(
+                    decision_start,
+                    "No successful model request carried the current turn",
+                    answer,
+                    carried(diagnostic["native_capacity"]),
+                )
             # ACP session/load may replay old answer notifications after its RPC
             # response. Use the current operation's last actual model response,
             # never that replay, as the decision text.
@@ -439,8 +539,13 @@ class ACPPolicySession:
             if compaction is not None and compaction.get("after_images") is None:
                 # What the compaction kept: the decision request's images other than this turn's own.
                 compaction["after_images"] = records[-1]["images"] - sum(p["type"] == "image" for p in parts)
-            if self.family == "gemini":
-                checks["compactions"] += family_native(self.family).turn_compactions(self, turn_records)
+                compaction["after_image_bytes"] = records[-1]["image_bytes"] - sum(
+                    len(p["data"]) for p in parts if p["type"] == "image"
+                )
+            native = family_native(self.family)
+            if hasattr(native, "turn_compactions"):
+                # The client's own compactions within the turn, at its token limit.
+                checks["compactions"] += native.turn_compactions(self, turn_records, diagnostic["native_capacity"])
 
         try:
             await asyncio.wait_for(run(), timeout)
@@ -468,10 +573,16 @@ class ACPPolicySession:
             if failed and failed[-1]["http_status"] >= 400:
                 # The endpoint's last answer, for the caller's rate-limit and retry classification.
                 diagnostic["turn_error"] = {"http_status": failed[-1]["http_status"]}
-            blocked = next((r["failure"] for r in self.transport.records[operation_start:] if r.get("failure")), None)
-            if blocked and isinstance(error, Exception):
-                error = RuntimeError(CHECK_FAILED + blocked)
-                diagnostic.update(error_type="RuntimeError", error_message=str(error))
+            if isinstance(error, Exception) and not isinstance(error, EndpointRejection):
+                # A refusal decides the failure: the endpoint's, also when the client reports it as its own error or
+                # answers it with a request the relay blocks, or the client's own refusal of the request's size.
+                sent = carried(diagnostic.get("native_capacity") or {})
+                refusal = self._refusal(operation_start, error_text(getattr(error, "client_error", None)), sent)
+                blocked = next(
+                    (r["failure"] for r in self.transport.records[operation_start:] if r.get("failure")), None
+                )
+                error = refusal or (RuntimeError(CHECK_FAILED + blocked) if blocked else error)
+                diagnostic.update(error_type=type(error).__name__, error_message=str(error))
             submitted = any(
                 row["source"] == "native_cli_http" for row in self.ledger.rows(operation_id=self.operation.id)
             )
@@ -493,6 +604,8 @@ class ACPPolicySession:
                 client=client_name(self.family),
                 client_version=self.client_version,
                 image_threshold=diagnostic.get("native_capacity", {}).get("image_threshold"),
+                image_limit=self.connection["native_image_limit"],
+                image_bytes_limit=self.connection["native_image_bytes_limit"],
                 request_checks="relay",
                 reply_schema_binding=family_native(self.family).schema_binding(self),
                 requests=[r["check"] for r in records if r.get("check")],

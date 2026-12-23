@@ -65,7 +65,7 @@ async def read_models(server):
 async def discover_catalog(executable, workspace, *, model, effort, connection=None, provider=None):
     workspace = Path(workspace).resolve()
     workspace.mkdir(parents=True, exist_ok=True)
-    command, environment = app_server_settings(
+    command, environment, upstream = app_server_settings(
         executable,
         workspace,
         model=model,
@@ -73,7 +73,7 @@ async def discover_catalog(executable, workspace, *, model, effort, connection=N
         connection=connection,
         provider=provider,
     )
-    async with AppServer(command, workspace, environment=environment) as server:
+    async with AppServer(command, workspace, environment=environment, upstream=upstream) as server:
         if provider == SIGN_IN_PROVIDER:
             await require_chatgpt_account(server)
         return await read_catalog(server)

@@ -16,17 +16,17 @@ from datetime import datetime
 import json
 import os
 from pathlib import Path
-import subprocess
 import sys
 import uuid
 
 import embodied_studio
 from embodied_studio.json_files import write_json
-from embodied_studio.models.client_versions import client_name
+from embodied_studio.models.client_settings import client_name
 from embodied_studio.models.connections import AWS_CREDENTIALS
 from embodied_studio.models.providers.claude.session import MESSAGES_ROUTES
 from embodied_studio.models.providers.claude.usage import canonical_model
 from embodied_studio.models.session.context import CHECK_FAILED
+from embodied_studio.models.session.image_limits import read_rejection
 from embodied_studio.models.session.native_conversation import IMAGE_TYPES
 from embodied_studio.models.token_accounting import Operation, UsageLedger
 
@@ -78,11 +78,20 @@ class NativeOwner:
         (self.root / "claude-results").mkdir(exist_ok=True)
         (self.root / "claude-decisions").mkdir(exist_ok=True)
 
-    def observe(self, value):
+    def observe(self, message):
+        """Record one message of the SDK's stream and check what it reports.
+
+        The CLI's init message at each turn's start names the session's tools, servers, session and model; a
+        compaction boundary marks a compaction; each streamed response names its model and usage.
+        """
+        from claude_agent_sdk import StreamEvent, SystemMessage
+
+        record = {type(message).__name__: dataclasses.asdict(message)}
         with (self.root / "claude-protocol.jsonl").open("a") as file:
-            file.write(json.dumps(value, ensure_ascii=False) + "\n")
+            file.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
             file.flush()
-        if value.get("type") == "system" and value.get("subtype") == "init":
+        if isinstance(message, SystemMessage) and message.subtype == "init":
+            value = message.data
             servers = {server.get("name") for server in value.get("mcp_servers") or []}
             if (
                 set(value.get("tools", [])) != self.tools
@@ -92,11 +101,11 @@ class NativeOwner:
                 or value.get("model") != self.config["model"]
             ):
                 self.boundary_error = "Claude native input/tool/session boundary changed"
-        if value.get("type") == "system" and value.get("subtype") == "compact_boundary":
+        if isinstance(message, SystemMessage) and message.subtype == "compact_boundary":
             self.compaction_seen = True
             self.compactions_observed += 1
-        if value.get("type") == "stream_event":
-            event = value.get("event", {})
+        if isinstance(message, StreamEvent):
+            event = message.event
             if event.get("type") == "message_start":
                 message = event.get("message", {})
                 if message.get("model") != canonical_model(self.config["model"]):
@@ -148,7 +157,9 @@ class NativeOwner:
 
             await self.client.query(inputs())
         result = None
+        # A message that arrives between turns waits in the SDK's stream and is read with the next turn.
         async for item in self.client.receive_response():
+            self.observe(item)
             if on_message is not None:
                 on_message(item)
             if isinstance(item, ResultMessage):
@@ -171,7 +182,10 @@ class NativeOwner:
         if result.session_id != self.session_id or self.boundary_error:
             raise RuntimeError(self.boundary_error or "Claude changed native session")
         if result.is_error and not self.interrupted:
-            raise RuntimeError("Claude native turn failed: " + result.subtype)
+            error = RuntimeError("Claude native turn failed: " + result.subtype)
+            # A turn the client refuses itself (its context check sends nothing) reads like an endpoint's refusal.
+            error.rejection = read_rejection(result.result)
+            raise error
         if not compact and self.structured and not isinstance(result.structured_output, dict):
             raise ValueError("Claude did not return the required structured decision")
         self.has_history = True
@@ -211,34 +225,40 @@ class NativeOwner:
             else:
                 raise ValueError("Unsupported Claude message content")
         new_count, new_bytes = image_usage(parts)
-        from embodied_studio.models.session.compaction import exceeds_image_limit
+        from embodied_studio.models.session.compaction import exceeds_image_bytes, exceeds_image_limit
 
         limits = self.config["capacity"]
         threshold = self.config.get("image_threshold", limits["images"])
         if (
-            new_count > limits["images"]
-            or new_bytes > limits["image_bytes"]
+            exceeds_image_limit(0, new_count, limits["images"])
+            or exceeds_image_bytes(0, new_bytes, limits["image_bytes"])
             or exceeds_image_limit(0, new_count, threshold)
         ):
-            raise ValueError("Current message exceeds configured Claude transport capacity; nothing truncated")
+            raise ValueError("Current message exceeds the route's image limits; nothing truncated")
         return parts, new_count, new_bytes
 
     async def admit(self, new_count, new_bytes, diagnostic, *, byte_budget=None, after_compaction=None):
         """Compact the owned history first when this message would exceed its image capacity.
 
-        ``byte_budget`` compacts earlier than the transport envelope, keeping room for later images.
+        ``byte_budget`` compacts earlier than the route's byte limit, keeping room for later images.
         ``after_compaction`` is the (images, bytes) the message carries once compacted. Returns the
         compaction, if any.
         """
-        from embodied_studio.models.session.compaction import exceeds_image_limit
+        from embodied_studio.models.session.compaction import exceeds_image_bytes, exceeds_image_limit
 
         limits = self.config["capacity"]
         threshold = self.config.get("image_threshold", limits["images"])
-        budget = byte_budget or limits["image_bytes"]
+        budget = byte_budget if byte_budget is not None else limits["image_bytes"]
         before = self.snapshot()
-        diagnostic["native_capacity"] = {"before": before, "incoming_images": new_count}
+        diagnostic["native_capacity"] = {
+            "before": before,
+            "incoming_images": new_count,
+            "incoming_image_bytes": new_bytes,
+            "image_limit": limits["images"],
+            "image_bytes_limit": limits["image_bytes"],
+        }
         if exceeds_image_limit(before["active_images"], new_count, threshold) or (
-            threshold is not None and before["base64_image_bytes"] + new_bytes > budget
+            threshold is not None and exceeds_image_bytes(before["base64_image_bytes"], new_bytes, budget)
         ):
             self.compaction_seen = False
             compact = await self.result("/compact", compact=True)
@@ -248,19 +268,20 @@ class NativeOwner:
             if (
                 not self.compaction_seen
                 or exceeds_image_limit(after["active_images"], new_count, threshold)
-                or after["base64_image_bytes"] + new_bytes > limits["image_bytes"]
+                or exceeds_image_bytes(after["base64_image_bytes"], new_bytes, limits["image_bytes"])
             ):
                 raise RuntimeError("Native compaction did not release verified image capacity")
             return {
                 "method": "/compact",
                 "before_images": before["active_images"],
+                "before_image_bytes": before["base64_image_bytes"],
                 "after_images": after["active_images"],
+                "after_image_bytes": after["base64_image_bytes"],
             }
-        elif (
-            before["active_images"] + new_count > limits["images"]
-            or before["base64_image_bytes"] + new_bytes > limits["image_bytes"]
+        elif exceeds_image_limit(before["active_images"], new_count, limits["images"]) or exceeds_image_bytes(
+            before["base64_image_bytes"], new_bytes, limits["image_bytes"]
         ):
-            raise RuntimeError("Projected request exceeds Claude transport capacity; configure image compaction")
+            raise RuntimeError("Projected request exceeds the route's image limits; configure image compaction")
         return None
 
     async def decide(self, request):
@@ -351,7 +372,22 @@ class NativeOwner:
                 ]
             if refusals:
                 # Only the refusal's kind and limit cross to the session, never the provider's text.
-                diagnostic["rejection"] = {**refusals[-1]["rejection"], "images": refusals[-1].get("images")}
+                diagnostic["rejection"] = {
+                    **refusals[-1]["rejection"],
+                    "images": refusals[-1].get("images"),
+                    "image_bytes": refusals[-1].get("base64_image_bytes"),
+                }
+            elif getattr(error, "rejection", None):
+                # The client refused the request itself: it carried the history the client held and the message.
+                capacity = diagnostic.get("native_capacity") or {}
+                held = (diagnostic.get("capacity_compaction") or {}).get("after") or capacity.get("before") or {}
+                images = [held.get("active_images"), capacity.get("incoming_images")]
+                size = [held.get("base64_image_bytes"), capacity.get("incoming_image_bytes")]
+                diagnostic["rejection"] = {
+                    **error.rejection,
+                    "images": sum(images) if all(type(value) is int for value in images) else None,
+                    "image_bytes": sum(size) if all(type(value) is int for value in size) else None,
+                }
             raise
         finally:
             diagnostic["token_accounting"] = self.operation.document()
@@ -395,21 +431,18 @@ class NativeOwner:
         ):
             raise RuntimeError(CHECK_FAILED + "no completed model request carried the current turn")
 
-    def bind_runtime(self):
-        """A resumed session must run the platform, SDK and CLI versions it was created with."""
+    def bind_runtime(self, info):
+        """A resumed session must run the platform, SDK and CLI versions it was created with.
+
+        ``info`` is the CLI's start report (``get_server_info``), which names the CLI's version before any
+        model request.
+        """
         import claude_agent_sdk
 
-        sdk_root = Path(claude_agent_sdk.__file__).parent
-        binary = (
-            Path(self.config["cli_path"])
-            if self.config.get("cli_path")
-            else sdk_root / "_bundled" / ("claude.exe" if sys.platform == "win32" else "claude")
-        )
-        version = subprocess.run([str(binary), "--version"], capture_output=True, text=True, timeout=60)
         binding = {
             "platform_version": embodied_studio.__version__,
             "sdk_version": claude_agent_sdk.__version__,
-            "cli_version": version.stdout.strip(),
+            "cli_version": info.get("claude_code_version"),
         }
         binding_path = self.root / "claude-runtime-binding.json"
         if self.config.get("resume"):
@@ -513,32 +546,23 @@ class NativeOwner:
     async def run(self):
         from claude_agent_sdk import ClaudeSDKClient
 
-        # A private SDK module: the claude-agent-sdk range in configs/agent-clients.json holds the SDK at
-        # releases verified to have it.
-        from claude_agent_sdk._internal.transport.subprocess_cli import SubprocessCLITransport
-
         from embodied_studio.models.providers.claude.transport import NativeAnthropicTransport, NativeBedrockTransport
 
-        self.bind_runtime()
         direct = self.config["provider"] in MESSAGES_ROUTES
         self.http = NativeAnthropicTransport(self) if direct else NativeBedrockTransport(self)
         self.http_url = self.http.start()
-        owner = self
-
-        class RecordingTransport(SubprocessCLITransport):
-            async def read_messages(self):
-                async for value in super().read_messages():
-                    owner.observe(value)
-                    yield value
-
-        options = self.options()
-        transport = RecordingTransport(prompt=None, options=options)
-        async with ClaudeSDKClient(options, transport=transport) as self.client:
+        async with ClaudeSDKClient(self.options()) as self.client:
             info = await self.client.get_server_info()
             write_json(self.root / "claude-capabilities.json", info, ensure_ascii=False)
+            self.bind_runtime(info)
             context = await self.client.get_context_usage()
             write_json(self.root / ("claude-start-context-" + self.epoch + ".json"), context, ensure_ascii=False)
-            self.check_start(info, context)
+            try:
+                self.check_start(info, context)
+            except ValueError as error:
+                # Studio's own words; the owning session reports the installed client failing its start check.
+                emit({"ready": False, "start_check": str(error)})
+                return
             emit({"ready": True, "thread_id": self.session_id, "capabilities": info})
             await self.serve()
 

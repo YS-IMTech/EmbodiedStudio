@@ -14,37 +14,51 @@ class ClaudeBackend:
     @property
     def display_name(self):
         """The runtime's client name, as configs/agent-clients.json gives it."""
-        from embodied_studio.models.client_versions import client_name
+        from embodied_studio.models.client_settings import client_name
 
         return client_name(self.model_family)
 
     def default_executable(self):
-        """The Claude Code CLI bundled with the installed SDK, or None."""
-        from embodied_studio.models.providers.claude.session import sdk_path
+        """The Claude Code CLI that the installed SDK's package ships, as its file list names it, or None."""
+        from embodied_studio.models.providers.claude.session import sdk_package
 
-        sdk = sdk_path({})
-        cli = Path(sdk) / "claude_agent_sdk" / "_bundled" / "claude" if sdk else None
-        return str(cli) if cli is not None and cli.is_file() else None
+        package = sdk_package({})
+        files = (package.files or []) if package else []
+        cli = next((file.locate() for file in files if file.name in ("claude", "claude.exe")), None)
+        return str(cli) if cli is not None and Path(cli).is_file() else None
 
     def owns_sign_in(self, provider):
         """Claude routes use host credentials; no account signs in through this runtime."""
         return False
 
     def check_installation(self, executable):
-        """The SDK within its verified version range and its CLI starting; no model is called."""
+        """The SDK importing in the worker's interpreter and its CLI starting; no model is called."""
+        import os
         import subprocess
 
         from embodied_studio.models.agents.runtime import AgentRuntimeError
-        from embodied_studio.models.providers.claude.session import require_sdk
+        from embodied_studio.models.client_settings import client_name
+        from embodied_studio.models.providers.claude.session import require_sdk, worker_path
 
-        require_sdk({})
+        python, version = require_sdk({})
+        name = f"{client_name(self.model_family)} {version}"
+        environment = {key: value for key, value in os.environ.items() if key in ("PATH", "SYSTEMROOT")}
+        environment.update(PYTHONPATH=worker_path({}), PYTHONDONTWRITEBYTECODE="1")
+        try:
+            imported = subprocess.run(
+                [python, "-P", "-c", "import claude_agent_sdk"], capture_output=True, env=environment, timeout=60
+            )
+        except (OSError, subprocess.SubprocessError) as error:
+            raise AgentRuntimeError(f"{name} does not import with {python}") from error
+        if imported.returncode != 0:
+            raise AgentRuntimeError(f"{name} does not import with {python}")
         try:
             done = subprocess.run([str(executable), "--version"], capture_output=True, text=True, timeout=30)
         except (OSError, subprocess.SubprocessError) as error:
             raise AgentRuntimeError("The Claude Code CLI of the Claude Agent SDK did not start") from error
         if done.returncode != 0:
             raise AgentRuntimeError("The Claude Code CLI of the Claude Agent SDK did not start")
-        return "Claude Agent SDK with " + done.stdout.strip()
+        return f"{name} with {done.stdout.strip()}"
 
     def check_distribution(self, executable):
         """The installation check without a sign-in or a model request."""

@@ -41,34 +41,42 @@ def validate_policy_compaction(settings):
     validate_compaction(settings["compaction"], selection(settings)["model_family"])
 
 
-def image_capacity(settings, family, *, bind_connection=False, connection=None):
-    """Images one request may carry on the selected route; see ``image_limit``."""
-    return image_limit(settings, family, bind_connection=bind_connection, connection=connection)[0]
+# The share of an image byte limit a session fills before it compacts: room for what a client adds.
+IMAGE_BYTES_MARGIN = 0.95
 
 
-def image_limit(settings, family, *, bind_connection=False, connection=None, store=None):
-    """The images one request may carry, and where that number comes from.
+def image_capacity(settings, *, bind_connection=False, connection=None):
+    """Images one request may carry on the selected route; see ``route_limits``."""
+    return route_limits(settings, bind_connection=bind_connection, connection=connection)["images"]
 
-    The lowest known limit applies: the family's (``family``), the connection's own setting
-    (``connection``), or the one recorded for the selected model on that connection, ``measured``
-    when it was verified or ``refused`` when its endpoint turned a request down.
+
+def route_limits(settings, *, bind_connection=False, connection=None, store=None):
+    """The images and image bytes one request may carry on the selected route, and where each comes from.
+
+    The lowest known value applies: the connection's own image setting (``connection``) and, for the selected
+    model on that connection, the value qualification measured through the client (``measured``, also when the
+    route took at least that much) or a refusal showed (``refused``). None: no known limit. A remote model host
+    holds its own connection and applies its limits there.
     """
-    from embodied_studio.models.connections import ConnectionStore
-    from embodied_studio.models.providers.registry import FAMILY_IMAGE_LIMITS
+    from embodied_studio.models.connections import LIMIT_FIELDS, ConnectionStore
 
-    # A remote model host holds its own connection and applies that connection's limit there.
     store = store or ConnectionStore()
     local = settings.get("connection") is not None and "endpoint" not in settings
     if connection is None and bind_connection and local:
         connection = store.resolve(settings)
-    known = [(FAMILY_IMAGE_LIMITS.get(family), "family")]
+    known = {"images": [], "image_bytes": []}
     if connection:
-        known.append((connection.get("native_image_limit"), "connection"))
+        known["images"].append((connection.get("native_image_limit"), "connection"))
         model = settings.get("model")
-        recorded = store.checks_for(connection).get(model, {}).get("image_limit") if model else None
-        if recorded:
-            known.append((recorded["images"], recorded["source"]))
-    return min(((limit, source) for limit, source in known if limit is not None), default=(None, None))
+        check = store.checks_for(connection).get(model, {}) if model else {}
+        for field in LIMIT_FIELDS:
+            if recorded := check.get(field + "_limit"):
+                known[field].append((recorded[field], recorded["source"]))
+    limits = {}
+    for field, values in known.items():
+        value, source = min(((v, s) for v, s in values if v is not None), default=(None, None))
+        limits.update({field: value, field + "_source": source})
+    return limits
 
 
 def image_threshold(settings, hard_limit):
@@ -85,3 +93,8 @@ def image_threshold(settings, hard_limit):
 
 def exceeds_image_limit(active, incoming, limit):
     return limit is not None and active + incoming > limit
+
+
+def exceeds_image_bytes(active, incoming, limit):
+    """Whether a request of ``active`` + ``incoming`` image bytes passes the share of ``limit`` a session fills."""
+    return limit is not None and active + incoming > limit * IMAGE_BYTES_MARGIN

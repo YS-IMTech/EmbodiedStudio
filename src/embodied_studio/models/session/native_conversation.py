@@ -71,10 +71,13 @@ def turn_items(content, *, references):
 
 
 def new_receipt(settings, system_prompt):
+    from embodied_studio.models.connections import recorded_qualification
+
     return {
         "schema": "embodied-studio-model-receipt",
         "client": None,
         "client_version": None,
+        "qualification": recorded_qualification(settings),
         "model": settings["model"],
         "effort": settings["effort"],
         "connection": settings.get("connection"),
@@ -106,12 +109,7 @@ def add_to_receipt(receipt, checks, decision):
         counts["current_turn"] += bool(request.get("current_turn"))
         if type(request.get("images")) is int:
             receipt["max_request_images"] = max(receipt["max_request_images"], request["images"])
-        tools = request.get("tools", [])
-        # None: a request Studio did not relay may have carried tools nobody saw.
-        if tools is None or receipt["declared_tools"] is None:
-            receipt["declared_tools"] = None
-        else:
-            receipt["declared_tools"] = sorted(set(receipt["declared_tools"]) | set(tools))
+        receipt["declared_tools"] = sorted(set(receipt["declared_tools"]) | set(request.get("tools", [])))
     receipt["compactions"] += [{**compaction, "turn": decision} for compaction in checks.get("compactions", [])]
     receipt["rate_limit_wait_seconds"] = round(
         receipt["rate_limit_wait_seconds"] + checks.get("rate_limit_wait_seconds", 0.0), 3

@@ -128,7 +128,7 @@ class EvaluationService:
         *,
         model_family=None,
     ):
-        """A connection's catalogue with each model's status; with ``model``, verify it with one request."""
+        """A connection's catalogue with each model's status; with ``model``, qualify it with its client."""
         from embodied_studio.models.service.catalog import connection_capabilities
         from embodied_studio.models.service.settings import evaluation_selection
 
@@ -290,7 +290,7 @@ class EvaluationService:
         settings = config.resolved_policy_settings()
         if "endpoint" not in settings:
             raise ValueError("Studio MLLM profiles require the independent model service")
-        # The first run of a model and Thinking level on a connection verifies them with one request.
+        # The first run of a model and Thinking level on a connection, or of a new client release, qualifies them.
         available = connection_capabilities(
             settings.get("connection"),
             provider=settings.get("provider"),

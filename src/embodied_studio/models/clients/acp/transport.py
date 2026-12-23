@@ -21,7 +21,7 @@ from embodied_studio.models.authenticated_http import api_root, open_without_red
 from embodied_studio.models.client_settings import client_option
 from embodied_studio.models.providers.selection import family_native
 from embodied_studio.models.session.context import check_request, request_view
-from embodied_studio.models.session.image_limits import read_rejection
+from embodied_studio.models.session.image_limits import REQUEST_BODY_LIMIT, read_rejection, request_images
 from embodied_studio.models.session.recovery import durable_json
 from embodied_studio.models.token_accounting import numeric_usage
 
@@ -57,20 +57,6 @@ def guarded_response_body(response, handler, content_type, record, *, allow_sse_
                     except OSError as error:
                         delivery_open = False
                         record["delivery_error_type"] = type(error).__name__
-
-
-def image_count(value):
-    if isinstance(value, list):
-        return sum(image_count(v) for v in value)
-    if isinstance(value, dict):
-        if (
-            value.get("type") in ("image_url", "image", "input_image")
-            or "inlineData" in value
-            or "inline_data" in value
-        ):
-            return 1
-        return sum(image_count(v) for v in value.values())
-    return 0
 
 
 def _events(raw):
@@ -166,6 +152,7 @@ class NativeCLITransport:
         self.secret = secrets.token_urlsafe(32)
         self.serial = threading.Lock()
         self.active_images = 0
+        self.active_image_bytes = 0
         self.records = []
         self.server = None
         self.accepting = True
@@ -181,7 +168,7 @@ class NativeCLITransport:
 
             def do_POST(self):
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= 64 * 1024 * 1024:
+                if not 0 < size <= REQUEST_BODY_LIMIT:
                     self.send_error(413)
                     return
                 route = relay_route(self.path, bridge.secret)
@@ -251,10 +238,14 @@ class NativeCLITransport:
                     durable_json(bridge.root / ("blocked-" + uuid.uuid4().hex + ".json"), blocked)
                     self.send_error(409, check["failure"])
                     return
-                images = image_count(data)
+                images, size = request_images(data)
                 image_limit = bridge.connection["native_image_limit"]
-                if image_limit is not None and images > image_limit:
-                    bridge.records.append({"state": "blocked_before_api", "images": images, "reason": "image_capacity"})
+                bytes_limit = bridge.connection["native_image_bytes_limit"]
+                if (image_limit is not None and images > image_limit) or (
+                    bytes_limit is not None and size > bytes_limit
+                ):
+                    blocked = {"state": "blocked_before_api", "images": images, "image_bytes": size}
+                    bridge.records.append({**blocked, "reason": "image_capacity"})
                     if kind in {"grok", "gemini"}:
                         # Grok treats HTTP 413 as permission to remove images and retry;
                         # capacity failure must instead close admission.
@@ -266,6 +257,7 @@ class NativeCLITransport:
                                 "operation_id": operation.id,
                                 "reason": "image_capacity",
                                 "images": images,
+                                "image_bytes": size,
                                 "request_bytes": len(body),
                                 "actual_http_requests": 0,
                             },
@@ -349,6 +341,7 @@ class NativeCLITransport:
                     "model": model,
                     "path": path,
                     "images": images,
+                    "image_bytes": size,
                     "original_bytes": len(body),
                     "forwarded_bytes": len(forwarded),
                     "operation_id": operation.id,
@@ -376,13 +369,14 @@ class NativeCLITransport:
                             # A Grok summary request (its two-pass compaction sends one ahead of the swap) carries
                             # fewer images than the history Grok keeps, so it never lowers the count the image
                             # threshold reads.
-                            bridge.active_images = images
+                            bridge.active_images, bridge.active_image_bytes = images, size
                         durable_json(
                             bridge.owner.workspace / "acp-capacity.json",
                             {
                                 "session_id": bridge.owner.persistent_thread_id,
                                 "model": model,
                                 "images": bridge.active_images,
+                                "image_bytes": bridge.active_image_bytes,
                                 "http_request_id": identity,
                             },
                         )

@@ -9,6 +9,12 @@ of these it uses.
 from __future__ import annotations
 
 from copy import deepcopy
+from functools import lru_cache
+import json
+import os
+import re
+import subprocess
+import tempfile
 
 LOCAL_FIELDS = ("executable", "command", "python", "sdk_path")
 # Shown when a family that runs a native client finds none, e.g. in a shell without scripts/activate.sh.
@@ -17,7 +23,6 @@ MISSING_CLIENT = (
     "activate the installation first (source scripts/activate.sh) or set client.executable"
 )
 OPTION_NAMES = {
-    "capacity",
     "http_timeout",
     "context_window",
     "reasoning_passthrough",
@@ -28,7 +33,65 @@ OPTION_NAMES = {
 
 
 class UnsupportedClient(ValueError):
-    """The installed native client is a version this release does not run; the message says which one it needs."""
+    """The installed native client cannot run this selection; the message names the rule and the release to install."""
+
+
+class ClientCheckFailed(UnsupportedClient):
+    """The installed client failed Studio's check of a session it started; the message is Studio's own words."""
+
+    def __init__(self, words, *, family, model):
+        super().__init__(words)
+        self.family, self.model = family, model
+
+
+@lru_cache(maxsize=1)
+def agent_clients():
+    """The five agent clients of ``configs/agent-clients.json``: names, commands, packages and install methods."""
+    from embodied_studio.resources.paths import resource_root
+
+    return json.loads((resource_root() / "configs/agent-clients.json").read_text(encoding="utf-8"))["clients"]
+
+
+def client_name(family):
+    """The display name of ``family``'s agent client."""
+    return agent_clients()[family]["client"]
+
+
+def client_info():
+    """How Studio introduces itself to an agent client: its package name and version."""
+    from embodied_studio import __version__
+
+    return {"name": "embodied_studio", "version": __version__}
+
+
+def reported_version(text):
+    """The first release number (X.Y.Z, with any pre-release suffix) in a client's version output, or None."""
+    found = re.search(r"\b\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?", text or "")
+    return found.group(0) if found else None
+
+
+def command_version(executable):
+    """The release ``executable --version`` reports, or None when it reports none.
+
+    It runs with a home of its own: Codex writes to its home even for --version, and Antigravity CLI would
+    otherwise replace itself in its release folder with its newest release.
+    """
+    with tempfile.TemporaryDirectory(prefix="client-version-") as home:
+        environment = {"PATH": os.environ.get("PATH", os.defpath), "HOME": home, "AGY_CLI_DISABLE_AUTO_UPDATE": "1"}
+        try:
+            output = subprocess.run(
+                [str(executable), "--version"], capture_output=True, text=True, timeout=60, env=environment
+            )
+        except (OSError, subprocess.SubprocessError):
+            return None
+    return reported_version(output.stdout) or reported_version(output.stderr)
+
+
+def install_command(family, version=None):
+    """The command that installs ``family``'s client at ``version``, or every client's newest release."""
+    if version is None:
+        return "bash scripts/install_studio.sh"
+    return f"bash scripts/install_studio.sh --client {agent_clients()[family]['name']}={version}"
 
 
 def client(settings: dict) -> dict:

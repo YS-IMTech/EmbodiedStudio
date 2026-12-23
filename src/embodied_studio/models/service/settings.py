@@ -236,7 +236,6 @@ def cap_default_image_threshold(settings, *, connection=None, provider=None):
     Only defaults are capped; an explicitly chosen threshold is validated as given.
     A remote model service applies its own route's limit.
     """
-    from embodied_studio.models.providers.selection import selection
     from embodied_studio.models.session.compaction import image_capacity
 
     threshold = (settings.get("compaction") or {}).get("image_threshold")
@@ -244,7 +243,7 @@ def cap_default_image_threshold(settings, *, connection=None, provider=None):
         return settings
     route = {key: value for key, value in (("connection", connection), ("provider", provider)) if value is not None}
     bound = bind_model_route({**settings, **route})
-    capacity = image_capacity(bound, selection(bound)["model_family"], bind_connection=True)
+    capacity = image_capacity(bound, bind_connection=True)
     if capacity is None or threshold <= capacity:
         return settings
     return {**settings, "compaction": {**settings["compaction"], "image_threshold": capacity}}

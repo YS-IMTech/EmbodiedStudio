@@ -14,7 +14,7 @@ class CodexBackend:
     @property
     def display_name(self):
         """The runtime's client name, as configs/agent-clients.json gives it."""
-        from embodied_studio.models.client_versions import client_name
+        from embodied_studio.models.client_settings import client_name
 
         return client_name(self.model_family)
 
@@ -88,11 +88,16 @@ class CodexBackend:
             executable, workspace, model=model, effort=effort, connection=connection, provider=provider
         )
 
-    def server(self, command, workspace, *, environment=None, inherited_fds=()):
+    def server(self, command, workspace, *, environment=None, upstream=None, inherited_fds=()):
         from embodied_studio.models.agents.backends.codex.app_server import AppServer
 
         return AppServer(
-            command, workspace, environment=environment, inherited_fds=inherited_fds, require_code_execution=True
+            command,
+            workspace,
+            environment=environment,
+            upstream=upstream,
+            inherited_fds=inherited_fds,
+            require_code_execution=True,
         )
 
     @asynccontextmanager
@@ -108,15 +113,16 @@ class CodexBackend:
         provider=None,
         inherited_fds=(),
     ):
+        from embodied_studio.models.agents.backends.codex.launch import RELAY_PROVIDER
         from embodied_studio.models.agents.backends.codex.session import CodexAuthoringSession
-        from embodied_studio.models.connections import runtime_provider
 
-        command, environment = self.launch(
+        command, environment, upstream = self.launch(
             executable, workspace, model=model, effort=effort, connection=connection, provider=provider
         )
-        selected = {k: v for k, v in {"connection": connection, "provider": provider}.items() if v is not None}
-        async with self.server(command, workspace, environment=environment, inherited_fds=inherited_fds) as server:
-            yield CodexAuthoringSession(server, tools, provider=runtime_provider(selected))
+        async with self.server(
+            command, workspace, environment=environment, upstream=upstream, inherited_fds=inherited_fds
+        ) as server:
+            yield CodexAuthoringSession(server, tools, provider=RELAY_PROVIDER)
 
     def structured_session(
         self,

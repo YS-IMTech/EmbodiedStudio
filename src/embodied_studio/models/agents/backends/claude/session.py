@@ -63,7 +63,7 @@ class ClaudeAuthoringSession(AuthoringSession):
         from embodied_studio.models.client_settings import client_executable
         from embodied_studio.models.connections import ConnectionStore
 
-        python = require_sdk(self.settings)
+        python, _ = require_sdk(self.settings)
         selected = ConnectionStore().resolve(self.settings)
         self.connection = selected["id"]
         self.root.mkdir(parents=True, exist_ok=True)
@@ -81,7 +81,7 @@ class ClaudeAuthoringSession(AuthoringSession):
             "cli_path": client_executable(self.settings),
             "capacity": capacity,
             # Compacting at half the image count leaves room for the images a turn's tools return.
-            "image_threshold": capacity["images"] // 2,
+            "image_threshold": capacity["images"] // 2 if capacity["images"] is not None else None,
             "instructions": instructions,
             "tools": [
                 {"name": tool.name, "description": tool.description, "inputSchema": tool.input_schema}
@@ -134,8 +134,14 @@ class ClaudeAuthoringSession(AuthoringSession):
         if rejection:
             from embodied_studio.models.session.image_limits import refused
 
-            images = rejection.get("images")
-            return refused(self.connection, self.settings["model"], "claude", rejection, images=images)
+            return refused(
+                self.connection,
+                self.settings["model"],
+                "claude",
+                rejection,
+                images=rejection.get("images"),
+                image_bytes=rejection.get("image_bytes"),
+            )
         return AgentProtocolError("Claude authoring turn failed: " + str(message.get("error")))
 
     async def turn(

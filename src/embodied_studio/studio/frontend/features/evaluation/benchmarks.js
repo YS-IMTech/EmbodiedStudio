@@ -113,6 +113,9 @@ function setupBenchmarks() {
     modes.forEach(button => button.onclick = () => showEvaluationMode(button.dataset.evaluationMode));
     showEvaluationMode("single");
     let profiles = [], connections = [], models = [], generation = 0, pending = false, submission = null;
+    // The check buttons wait while the model list is read or a check runs.
+    let reading = false, checks = 0;
+    const checkButtons = () => { get("check-model").disabled = get("check-custom").disabled = reading || checks > 0; };
     // The packages installed under the chosen directory, or under the default one.
     const installed = root => api("benchmarks?" + new URLSearchParams(root ? {root} : {}));
     const status = message => {
@@ -122,7 +125,7 @@ function setupBenchmarks() {
     function updateSelection() {
       const selected = models.find(item => item.model === get("model").value);
       get("model-status").textContent = selectionSummary(
-        selected, get("effort").value, get("compact-images").value,
+        selected, get("effort").value, get("compact-images").value, "Check selected model",
       );
     }
 
@@ -155,7 +158,8 @@ function setupBenchmarks() {
       for (const field of [get("model"), get("effort")]) {
         field.replaceChildren(); choice(field, "", modelListText(list)); field.disabled = true;
       }
-      get("check-model").disabled = get("check-custom").disabled = list === "reading";
+      reading = list === "reading";
+      checkButtons();
       get("model-status").textContent = message;
     }
 
@@ -175,7 +179,8 @@ function setupBenchmarks() {
         models = response.models;
         refreshFamilies(response.defaults?.model);
         effort();
-        get("check-model").disabled = get("check-custom").disabled = false;
+        reading = false;
+        checkButtons();
       } catch (error) {
         if (token === generation) emptyModels("unavailable", error.message);
       }
@@ -183,6 +188,7 @@ function setupBenchmarks() {
 
     async function checkModel(manual) {
       const token = ++generation;
+      checks++;
       try {
         const profile = profiles.find(item => item.id === get("profile").value);
         const connection = connections.find(item => item.id === get("connection").value);
@@ -197,6 +203,8 @@ function setupBenchmarks() {
         // A listed model keeps its catalogue family; for an entered ID the connection determines it
         // (enter family/ID, e.g. claude/ID, to name another).
         if (existing?.model_family) query.set("model_family", existing.model_family);
+        get("model-status").textContent = ui("Checking the selected model… the first check of a client release takes a few minutes");
+        checkButtons();
         const response = await api(`profiles/${profile.id}/models?${query}`, undefined, "GET", VERIFY_READ);
         if (token !== generation) return;
         const selected = checkedModel(response, model);
@@ -208,6 +216,9 @@ function setupBenchmarks() {
         effort(preferred || undefined);
       } catch (error) {
         if (token === generation) get("model-status").textContent = error.message;
+      } finally {
+        checks--;
+        checkButtons();
       }
     }
     async function loadConnections() {

@@ -127,7 +127,7 @@ class StudioService:
 
     def options(self):
         """Profiles, catalog versions, the names the GUI shows and the defaults and limits it applies."""
-        from embodied_studio.models.client_versions import client_name
+        from embodied_studio.models.client_settings import client_name
         from embodied_studio.models.providers.registry import FAMILY_NAMES, PROVIDER_LABELS
         from embodied_studio.models.providers.selection import COMPATIBLE_ENDPOINT_FAMILIES, REGION_PREFIXES
         from embodied_studio.models.service.catalog import STATUS_LABELS

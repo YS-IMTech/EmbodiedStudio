@@ -1,5 +1,4 @@
-# Dependencies of the Claude Agent SDK, which scripts/install_studio.sh installs in its own directory. The SDK itself
-# comes from its verified range in configs/agent-clients.json; GPT models run through Codex, Kimi, Grok and Gemini
-# models through their CLIs.
-# IAM or profile authentication for the Claude client on Amazon Bedrock.
+# Installed by scripts/install_studio.sh in the Studio environment and beside the Claude Agent SDK in its own
+# directory; the other agent clients are programs in runtime/tools.
+# Amazon Bedrock IAM or profile authentication for the Studio relay and the Claude client.
 botocore>=1.40,<2

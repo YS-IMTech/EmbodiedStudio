@@ -268,7 +268,7 @@ def evaluate(args):
     from embodied_studio.models.service.catalog import connection_capabilities, validate_selection
     from embodied_studio.models.service.settings import evaluation_selection
 
-    config, compaction = _evaluation_config(args)
+    config, _ = _evaluation_config(args)
     new_evaluation = args.config is None and config.policy_config is None
     if new_evaluation:
         config = replace(
@@ -293,19 +293,10 @@ def evaluate(args):
                 proposal, connection=config.vlm_connection, provider=config.vlm_provider
             )
             config = replace(config, vlm_compaction=capped["compaction"])
-    selection_changed = any(
-        (
-            args.vlm_model,
-            args.vlm_model_family,
-            args.vlm_effort,
-            args.vlm_connection,
-            args.vlm_provider,
-            compaction,
-        )
-    )
-    if not args.dry_run and (new_evaluation or selection_changed):
+    if not args.dry_run:
         settings = config.resolved_policy_settings(bind_task=False)
-        # The first run of a model and Thinking level on a connection verifies them with one request.
+        # Every run checks its selection, a saved one too: the first run of a model and Thinking level on a
+        # connection, or of a new client release, qualifies them.
         with redirect_stdout(sys.stderr):
             catalog = connection_capabilities(
                 settings.get("connection"),
@@ -397,7 +388,7 @@ def main(argv=None):
     models = add_command(
         commands,
         "models",
-        "List a connection's models with their status, or verify one model with one request",
+        "List a connection's models with their status, or qualify one model with its client",
         prog="embodied-studio models list",
     )
     models.add_argument("--config", type=Path, help="Optional config for live model-host capability discovery")
@@ -411,7 +402,7 @@ def main(argv=None):
     models.add_argument(
         "--vlm-model",
         metavar="MLLM_MODEL",
-        help="Verify one model on the selected connection with one request and record the result",
+        help="Qualify the installed client with one model on the selected connection and record the result",
     )
     models.add_argument(
         "--vlm-model-family",

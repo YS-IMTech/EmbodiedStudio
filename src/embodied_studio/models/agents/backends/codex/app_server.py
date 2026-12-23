@@ -10,7 +10,8 @@ from pathlib import Path
 import signal
 
 from embodied_studio.models.agents.runtime import AgentProtocolError
-from embodied_studio.models.client_versions import client_info
+from embodied_studio.models.client_settings import client_info
+from embodied_studio.models.session.image_limits import REQUEST_BODY_LIMIT
 
 
 class AppServer:
@@ -29,9 +30,13 @@ class AppServer:
         environment: dict[str, str] | None = None,
         inherited_fds: tuple[int, ...] = (),
         require_code_execution: bool = False,
+        upstream=None,
         relay_policy: dict | None = None,
     ):
         self.command, self.cwd, self.environment = command, Path(cwd), environment
+        # The route the Studio relay forwards Codex's requests to (``metering.Upstream``); None: Codex reaches
+        # it itself.
+        self.upstream = upstream
         self.inherited_fds = tuple(inherited_fds)
         self.require_code_execution = require_code_execution
         # The evaluated model's policy, which the Responses relay applies.
@@ -67,7 +72,7 @@ class AppServer:
             )
         from embodied_studio.models.agents.backends.codex.metering import metered_command
 
-        command, self._usage_proxy = metered_command(self, self.command, self.relay_policy)
+        command, self._usage_proxy = metered_command(self, self.command, self.upstream, self.relay_policy)
         spawning = asyncio.create_task(
             asyncio.create_subprocess_exec(
                 *command,
@@ -78,7 +83,8 @@ class AppServer:
                 stderr=asyncio.subprocess.PIPE,
                 start_new_session=True,
                 pass_fds=self.inherited_fds,
-                limit=4 * 1024 * 1024,
+                # Codex repeats a turn's input, its images included, in the events it writes.
+                limit=REQUEST_BODY_LIMIT,
             )
         )
         try:
@@ -108,7 +114,7 @@ class AppServer:
         if self.failure:
             raise self.failure
         data = json.dumps(message, allow_nan=False).encode() + b"\n"
-        if len(data) > 4 * 1024 * 1024:
+        if len(data) > REQUEST_BODY_LIMIT:
             raise AgentProtocolError("Outgoing protocol message exceeds the size limit")
         async with self._write_lock:
             try:

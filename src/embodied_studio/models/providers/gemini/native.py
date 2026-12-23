@@ -5,14 +5,13 @@ import base64
 from io import BytesIO
 import json
 
-from embodied_studio.models.client_settings import client_command
-from embodied_studio.models.client_versions import client_name
+from embodied_studio.models.client_settings import client_command, client_name
 from embodied_studio.models.session.compaction import image_threshold
 from embodied_studio.models.session.recovery import durable_json
 
 AGENT = "studio-policy"
-# Antigravity CLI 1.5.25 ends its summary request with this instruction, and puts the summary it gets back
-# at the start of the first request after it, in place of the history.
+# Antigravity CLI ends its summary request with this instruction, and puts the summary it gets back at the start
+# of the first request after it, in place of the history.
 SUMMARY_REQUEST = "Write a continuation summary"
 CONTEXT_SUMMARY = "<CONTEXT_SUMMARY>"
 # A prompt size past agy's compaction point for every Gemini model it serves: agy compacts at its next prompt.
@@ -68,8 +67,8 @@ async def select_model(owner, result):
 def jpeg_items(items):
     """The turn's items with each PNG image as JPEG; other items unchanged, JPEGs not encoded again.
 
-    Antigravity CLI 1.5.25 re-encodes a PNG as JPEG before it sends it, so the relay's byte check of the
-    current turn would fail; a JPEG it forwards unchanged. The encoding is that of every live camera frame.
+    Antigravity CLI re-encodes a PNG as JPEG before it sends it, so the relay's byte check of the current turn
+    would fail; a JPEG it forwards unchanged. The encoding is that of every live camera frame.
     """
     import numpy as np
     from PIL import Image
@@ -199,8 +198,8 @@ async def compact(owner):
     return {"method": "checkpoint", "before_images": before, "after_images": final["images"]}
 
 
-def turn_compactions(owner, records):
-    """Compactions agy ran on its own inside a decision turn."""
+def turn_compactions(owner, records, capacity):
+    """Compactions agy ran on its own inside a decision turn; its summary request carries the history it compacts."""
     found = []
     for index, record in enumerate(records):
         if record.get("state") == "completed" and record.get("check", {}).get("summary_request"):

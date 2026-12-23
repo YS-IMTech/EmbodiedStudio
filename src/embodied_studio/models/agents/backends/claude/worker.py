@@ -50,7 +50,7 @@ class AuthoringOwner(NativeOwner):
         self.calls = {}
         self.turn_id = None
 
-    def bind_runtime(self):
+    def bind_runtime(self, info):
         # An authoring thread continues after an update, as a Codex thread does.
         pass
 
@@ -148,9 +148,11 @@ class AuthoringOwner(NativeOwner):
         self.turn_id, self.interrupted = request["id"], False
         status = "failed"
         try:
-            # Half of the image envelope stays free for the images this turn's tools return.
-            limit = self.config["capacity"]["image_bytes"] // 2
-            await self.admit(new_count, new_bytes, self.last_diagnostic, byte_budget=limit)
+            # Half of the image bytes one request may carry stay free for the images this turn's tools return.
+            limit = self.config["capacity"]["image_bytes"]
+            await self.admit(
+                new_count, new_bytes, self.last_diagnostic, byte_budget=None if limit is None else limit // 2
+            )
             result = await self.result(parts, on_message=self.report)
             self.snapshot()  # The transcript is readable before the host continues it.
             status = "interrupted" if self.interrupted else "completed"
@@ -161,7 +163,11 @@ class AuthoringOwner(NativeOwner):
             # Only a refusal's kind and limit cross to the host, never the provider's text.
             rejection = next(
                 (
-                    {**record["rejection"], "images": record.get("images")}
+                    {
+                        **record["rejection"],
+                        "images": record.get("images"),
+                        "image_bytes": record.get("base64_image_bytes"),
+                    }
                     for record in reversed(records)
                     if record.get("operation_id") == self.operation.id and record.get("rejection")
                 ),

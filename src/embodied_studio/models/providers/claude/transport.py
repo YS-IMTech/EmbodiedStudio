@@ -28,6 +28,7 @@ from embodied_studio.models.authenticated_http import (
     relay_route,
 )
 from embodied_studio.models.providers.claude.usage import message_usage
+from embodied_studio.models.session.image_limits import REQUEST_BODY_LIMIT
 
 
 class MessageEvents:
@@ -136,8 +137,11 @@ class NativeClaudeTransport:
             raise ValueError("Malformed native Messages history")
         count, size = image_usage(messages)
         limits = self.owner.config["capacity"]
-        if count > limits["images"] or size > limits["image_bytes"]:
-            raise ValueError("Native Messages request exceeds the qualified transport envelope")
+        if any(
+            limits[field] is not None and value > limits[field]
+            for field, value in (("images", count), ("image_bytes", size))
+        ):
+            raise ValueError("Native Messages request exceeds the route's image limits")
         result = {"images": count, "base64_image_bytes": size}
         if self.owner.config.get("policy") and method != "count_tokens":
             check = check_request(request_view(data), self.owner.config["instructions"], self.owner.current_turn)
@@ -169,7 +173,7 @@ class NativeClaudeTransport:
                 except ValueError:
                     self.send_error(400)
                     return
-                if not 0 < size <= 25 * 1024 * 1024:
+                if not 0 < size <= REQUEST_BODY_LIMIT:
                     self.send_error(413)
                     return
                 body = self.rfile.read(size)

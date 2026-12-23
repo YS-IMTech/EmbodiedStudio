@@ -15,21 +15,26 @@ from pathlib import Path
 import shutil
 
 from embodied_studio.models.agents.backends.codex.app_server import AppServer
-from embodied_studio.models.agents.backends.codex.launch import app_server_settings
+from embodied_studio.models.agents.backends.codex.launch import RELAY_PROVIDER, app_server_settings
 from embodied_studio.models.agents.runtime import AgentProtocolError
-from embodied_studio.models.client_versions import client_name
-from embodied_studio.models.connections import provider_for, runtime_provider
-from embodied_studio.models.session.compaction import exceeds_image_limit, image_capacity, image_threshold
-from embodied_studio.models.session.context import CHECK_FAILED, check_request, request_view, turn_signature
-from embodied_studio.models.session.image_limits import error_text, read_rejection, refused
+from embodied_studio.models.client_settings import client_name, command_version
+from embodied_studio.models.connections import provider_for
+from embodied_studio.models.session.compaction import (
+    exceeds_image_bytes,
+    exceeds_image_limit,
+    image_threshold,
+    route_limits,
+)
+from embodied_studio.models.session.context import CHECK_FAILED, turn_signature
+from embodied_studio.models.session.image_limits import data_uri_bytes, refused
 from embodied_studio.models.session.protocol_metadata import error_metadata, message_metadata, parse_decision
 from embodied_studio.models.token_accounting import request_usage
 
 # Codex limits the text of a new turn to 1 MiB.
 MAX_TURN_TEXT_BYTES = 1024 * 1024
-# Codex's own developer text and helper tools, verified absent from a policy request on Codex 0.167.2:
-# the permission, environment, collaboration-mode and multi-agent notes, the user-input and plan tools.
-# Every Codex process starts without skills, plugins and apps (launch.CLIENT_FEATURES_OFF).
+# Codex's own developer text and helper tools, which a policy request does not carry: the permission,
+# environment, collaboration-mode and multi-agent notes, the user-input and plan tools. Every Codex
+# process starts without skills, plugins and apps (launch.CLIENT_FEATURES_OFF).
 POLICY_CONFIG = (
     "include_permissions_instructions=false",
     "include_environment_context=false",
@@ -57,6 +62,17 @@ def turn_input(text, image_paths, items):
 
 def image_items(inputs):
     return sum(part["type"] in ("localImage", "image") for part in inputs)
+
+
+def image_item_bytes(inputs):
+    """The image bytes a turn adds to a request: its data URLs, and its local files as Codex encodes them."""
+    total = 0
+    for part in inputs:
+        if part["type"] == "image":
+            total += data_uri_bytes(part["url"])
+        elif part["type"] == "localImage":
+            total += (Path(part["path"]).stat().st_size + 2) // 3 * 4
+    return total
 
 
 class CodexStructuredSession:
@@ -89,10 +105,12 @@ class CodexStructuredSession:
         self.resolved_model = None
         self._running = False
         self.last_diagnostic = None
-        self._capacity = None
-        self._hard_image_limit = None
-        self._fresh_context = False
-        self._last_native_turn = None
+        self._limits = {"images": None, "image_bytes": None}
+        self._image_threshold = None
+        # The images and image bytes of the thread's last model request, as the relay saw it.
+        self._context = {"active_images": 0, "active_image_bytes": 0, "source": "relay"}
+        self._audit_offset = 0
+        self.client_version = None
         self.resume_thread_id = resume_thread_id
         self.persistent_thread_id = resume_thread_id
 
@@ -115,9 +133,9 @@ class CodexStructuredSession:
             options.extend(
                 ["-c", "model_auto_compact_token_limit=" + str(self.compaction["compaction"]["token_threshold"])]
             )
-        hard_limit = image_capacity({**self.connection_settings, "model": self.model}, "gpt", bind_connection=True)
-        threshold = image_threshold(self.compaction, hard_limit)
-        command, environment = app_server_settings(
+        limits = route_limits({**self.connection_settings, "model": self.model}, bind_connection=True)
+        threshold = image_threshold(self.compaction, limits["images"])
+        command, environment, upstream = app_server_settings(
             self.binary,
             self.workspace,
             model=self.model,
@@ -125,22 +143,20 @@ class CodexStructuredSession:
             options=options,
             **self.connection_settings,
         )
-        # On a Responses endpoint Codex declares its own tools; the policy proxy removes them.
-        responses = provider_for(self.connection_settings) in ("openai", "openai-compatible")
-        self._relayed = responses
-        self._image_threshold = threshold
-        relay_policy = (
-            {
-                "model": self.model,
-                "effort": self.effort,
-                "hard_limit": hard_limit,
-                "image_threshold": threshold,
-                "system_prompt": self.instructions if self.policy else None,
-            }
-            if responses
-            else None
+        self.client_version = command_version(self.binary)
+        self._limits, self._image_threshold = limits, threshold
+        # Codex declares its own tools; the relay removes them and checks every request.
+        relay_policy = {
+            "model": self.model,
+            "effort": self.effort,
+            "image_limit": limits["images"],
+            "image_bytes_limit": limits["image_bytes"],
+            "image_threshold": threshold,
+            "system_prompt": self.instructions if self.policy else None,
+        }
+        self.server = AppServer(
+            command, self.workspace, environment=environment, upstream=upstream, relay_policy=relay_policy
         )
-        self.server = AppServer(command, self.workspace, environment=environment, relay_policy=relay_policy)
         await self.server.__aenter__()
         try:
             from embodied_studio.models.agents.backends.codex.catalog import read_models
@@ -154,7 +170,7 @@ class CodexStructuredSession:
             self._thread_settings = {
                 "cwd": str(self.workspace),
                 "model": self.model,
-                "modelProvider": runtime_provider(self.connection_settings),
+                "modelProvider": RELAY_PROVIDER,
                 "allowProviderModelFallback": False,
                 "permissions": "embodied-policy-observations",
                 "approvalPolicy": "never",
@@ -196,18 +212,6 @@ class CodexStructuredSession:
             if self.resume_thread_id and self.thread_id != self.resume_thread_id:
                 raise AgentProtocolError("Native policy resumed a different conversation")
             self.persistent_thread_id = self.thread_id
-            if threshold is not None or hard_limit is not None:
-                from embodied_studio.models.agents.backends.codex.capacity import NativeCapacity
-
-                self._capacity = NativeCapacity(
-                    Path(environment["CODEX_HOME"]),
-                    self.thread_id,
-                    rollout_path=response["thread"].get("path"),
-                    limit=threshold,
-                    omit_codex_tool_declarations=responses,
-                )
-                self._hard_image_limit = hard_limit
-                self._fresh_context = self.resume_thread_id is None
             self.resolved_model = response.get("model")
             if self.resolved_model and self.resolved_model != self.model:
                 raise AgentProtocolError("The agent runtime selected a different model")
@@ -223,20 +227,32 @@ class CodexStructuredSession:
             # A critic's thread is never resumed: its Codex home (rollouts, caches) has no later reader.
             shutil.rmtree(self.workspace / ".model-runtime", ignore_errors=True)
 
-    async def _capacity_snapshot(self):
-        from embodied_studio.models.agents.backends.codex.capacity import CapacityUnavailable
+    async def _context_snapshot(self):
+        """The images and image bytes the thread's context holds.
 
-        until = asyncio.get_running_loop().time() + 5
-        while True:
-            try:
-                return self._capacity.snapshot(
-                    expected_turn=self._last_native_turn,
-                    fresh=self._fresh_context,
-                )
-            except (CapacityUnavailable, OSError, ValueError) as error:
-                if asyncio.get_running_loop().time() >= until:
-                    raise AgentProtocolError("Cannot verify the completed native context capacity") from error
-                await asyncio.sleep(0.05)
+        What the thread's last completed model request carried, as the relay saw it (unknown right after a
+        compaction, until the next request shows what Codex kept).
+        """
+        path = self.workspace / "native-requests.jsonl"
+        if path.exists():
+            with path.open("rb") as stream:
+                stream.seek(self._audit_offset)
+                for line in stream:
+                    if not line.endswith(b"\n"):
+                        break
+                    self._audit_offset += len(line)
+                    row = json.loads(line)
+                    if row.get("event") != "finished" or row.get("thread_id") != self.thread_id:
+                        continue
+                    if row.get("kind") == "compaction" and row.get("outcome") == "completed":
+                        self._context = {"active_images": None, "active_image_bytes": None, "source": "relay"}
+                    elif row.get("kind") == "inference" and row.get("outcome") == "completed":
+                        self._context = {
+                            "active_images": row.get("input_images"),
+                            "active_image_bytes": row.get("image_bytes"),
+                            "source": "relay",
+                        }
+        return dict(self._context)
 
     def _status(self, phase, **data):
         from embodied_studio.models.session.recovery import durable_json
@@ -273,7 +289,7 @@ class CodexStructuredSession:
         }
 
     def _relay_rows(self, diagnostic):
-        """The relay's check rows of this decision's requests, its compaction's included."""
+        """The relay's rows of this decision's requests, its compaction's included, in order."""
         operation = getattr(self.server, "usage_operation", None)
         compaction = (diagnostic.get("capacity_compaction") or {}).get("token_accounting")
         operations = {operation.id} if operation else set()
@@ -286,37 +302,66 @@ class CodexStructuredSession:
         return [
             row
             for row in rows
-            if row.get("operation_id") in operations and row.get("event") in ("submitted", "blocked") and "check" in row
+            if row.get("operation_id") in operations and row.get("event") in ("submitted", "blocked")
         ]
 
     def _request_failure(self, diagnostic=None):
         return next((row["failure"] for row in self._relay_rows(diagnostic or {}) if row.get("failure")), None)
 
-    def _check_turn(self, turn, checks, diagnostic):
-        """Check a completed policy turn's model requests: each relayed one, else what the thread recorded.
+    def _refusal(self, diagnostic):
+        """The refusal the relay read from this decision's last refused request, raised in Studio's words."""
+        path = self.workspace / "native-requests.jsonl"
+        operation = getattr(self.server, "usage_operation", None)
+        if operation is None or not path.exists():
+            return None
+        rows = [json.loads(line) for line in path.read_bytes().split(b"\n")[:-1]]
+        refused_row = next(
+            (
+                row
+                for row in reversed(rows)
+                if row.get("operation_id") == operation.id and row.get("event") == "finished" and row.get("rejection")
+            ),
+            None,
+        )
+        if refused_row is None:
+            return None
+        return refused(
+            self.connection_settings.get("connection"),
+            self.model,
+            "gpt",
+            refused_row["rejection"],
+            images=refused_row.get("input_images"),
+            image_bytes=refused_row.get("image_bytes"),
+        )
 
-        Without a Studio relay (Bedrock, where Codex holds the connection) the thread's recorded base
-        instructions and latest user message stand in for its requests.
-        """
-        after = diagnostic["native_capacity"]["after"]
+    def _check_turn(self, turn, checks, diagnostic):
+        """Check a completed policy turn's model requests, each as the relay saw it."""
         checks.update(
             client=client_name("gpt"),
-            client_version=after.get("cli_version"),
+            client_version=self.client_version,
             image_threshold=self._image_threshold,
+            image_limit=self._limits["images"],
+            image_bytes_limit=self._limits["image_bytes"],
             reply_schema_binding="outputSchema",
         )
-        if self._relayed:
-            checks["request_checks"] = "relay"
-            checks["requests"] += [row["check"] for row in self._relay_rows(diagnostic)]
-        else:
-            checks["request_checks"] = "thread record"
-            recorded = {
-                "instructions": self._capacity.base_instructions or "",
-                "input": [self._capacity.last_user_message] if self._capacity.last_user_message else [],
-            }
-            entry = check_request(request_view(recorded), self.instructions, turn)
-            # Codex sends its own tool declarations straight to the API; the thread record does not show them.
-            checks["requests"].append({**entry, "images": after["active_images"], "tools": None})
+        rows = self._relay_rows(diagnostic)
+        checks["request_checks"] = "relay"
+        checks["requests"] += [row["check"] for row in rows if "check" in row]
+        # What Codex kept through each compaction: the first decision request after it, less the turn.
+        order = [row["id"] for row in rows]
+        decisions = [
+            (index, row)
+            for index, row in enumerate(rows)
+            if row.get("event") == "submitted" and row.get("check", {}).get("kind") == "decision"
+        ]
+        for compaction in checks["compactions"]:
+            start = order.index(compaction["request"]) if compaction.get("request") in order else -1
+            first = next((row for index, row in decisions if index > start), None)
+            if compaction.get("after_images") is None and first is not None:
+                compaction.update(
+                    after_images=first["input_images"] - compaction["new_images"],
+                    after_image_bytes=first["image_bytes"] - compaction["new_image_bytes"],
+                )
         current = [r for r in checks["requests"] if r["kind"] == "decision"]
         failure = next((r["failure"] for r in current if r.get("failure")), None)
         if failure or not any(r.get("current_turn") for r in current):
@@ -324,35 +369,49 @@ class CodexStructuredSession:
                 CHECK_FAILED + (failure or "no model request of this turn carried the complete current turn")
             )
 
-    async def _ensure_capacity(self, new_images, deadline, diagnostic, *, images_after_compaction=None):
-        """Compact first when the turn would pass the image threshold; return the compaction, if any.
+    async def _ensure_capacity(self, inputs, deadline, diagnostic, *, after_compaction=None):
+        """Compact first when the turn would pass the image threshold or the route's image-byte limit; return
+        the compaction, if any.
 
-        ``images_after_compaction`` is what the turn sends once it compacted (it adds the task references).
+        ``after_compaction`` is what the turn sends once it compacted (it adds the task references). Without a
+        threshold (native compaction) a turn the route cannot take stops the session instead.
         """
-        if self._capacity is None:
+        threshold, limits = self._image_threshold, self._limits
+        if threshold is None and limits["images"] is None and limits["image_bytes"] is None:
             return None
-        limit = self._capacity.limit
-        if exceeds_image_limit(0, new_images, limit) or exceeds_image_limit(0, new_images, self._hard_image_limit):
+        new_images, new_bytes = image_items(inputs), image_item_bytes(inputs)
+        if (
+            exceeds_image_limit(0, new_images, threshold)
+            or exceeds_image_limit(0, new_images, limits["images"])
+            or exceeds_image_bytes(0, new_bytes, limits["image_bytes"])
+        ):
             raise ValueError("Current observation exceeds the provider image capacity")
-        before = await self._capacity_snapshot()
+        before = await self._context_snapshot()
         diagnostic["native_capacity"] = {
             "before": before,
             "new_images": new_images,
-            "image_limit": limit,
-            "qualification": "Connection-specific limit / version-qualified native rollout",
+            "new_image_bytes": new_bytes,
+            "image_threshold": threshold,
+            "image_limit": limits["images"],
+            "image_bytes_limit": limits["image_bytes"],
             "provider": provider_for(self.connection_settings),
             "model": self.model,
         }
-        if not exceeds_image_limit(before["active_images"], new_images, limit):
-            if exceeds_image_limit(before["active_images"], new_images, self._hard_image_limit):
+        active, active_bytes = before["active_images"] or 0, before["active_image_bytes"] or 0
+        over_route = exceeds_image_limit(active, new_images, limits["images"]) or exceeds_image_bytes(
+            active_bytes, new_bytes, limits["image_bytes"]
+        )
+        if not (exceeds_image_limit(active, new_images, threshold) or (threshold is not None and over_route)):
+            if over_route:
                 raise AgentProtocolError(
-                    "Projected request exceeds the API image limit; configure an image compaction threshold"
+                    "Projected request exceeds the route's image limit; configure an image compaction threshold"
                 )
             return None
         self._status("compacting", capacity=diagnostic["native_capacity"])
         started = asyncio.get_running_loop().time()
         compact_turn = None
         item_complete = False
+        after = {}
         # Acknowledgement is not completion. One compaction only per admission:
         # insufficient room afterwards must not become an unbounded repair loop.
         diagnostic["model_request_state"] = "submission_started"
@@ -386,14 +445,13 @@ class CodexStructuredSession:
                         }
                         raise error
                     break
-            self._last_native_turn = compact_turn
-            self._fresh_context = False
-            after = await self._capacity_snapshot()
+            after = await self._context_snapshot()
             diagnostic["context_compactions"] += 1
             diagnostic["native_capacity"]["after_compaction"] = after
+            if after_compaction is not None:
+                new_images, new_bytes = image_items(after_compaction), image_item_bytes(after_compaction)
             kept = after["active_images"]
-            new_images = images_after_compaction or new_images
-            if kept + new_images > limit:
+            if kept is not None and threshold is not None and kept + new_images > threshold:
                 # Codex keeps its most recent requests through compaction; the threshold must leave room for them.
                 raise AgentProtocolError(
                     f"Codex kept {kept} images through compaction; "
@@ -408,10 +466,15 @@ class CodexStructuredSession:
             }
         # A compact request occurred, even if the following model decision never
         # starts. Its usage remains attached to this decision's durable record.
+        # With a relay, what Codex kept shows in the first request after it (see _check_turn).
         return {
             "method": "thread/compact/start",
             "before_images": before["active_images"],
-            "after_images": after["active_images"],
+            "before_image_bytes": before["active_image_bytes"],
+            "after_images": after.get("active_images"),
+            "after_image_bytes": after.get("active_image_bytes"),
+            "new_images": new_images,
+            "new_image_bytes": new_bytes,
         }
 
     async def decide(
@@ -464,12 +527,7 @@ class CodexStructuredSession:
         rate_limited_at = None
         try:
             deadline = None if timeout is None else started + timeout
-            compaction = await self._ensure_capacity(
-                image_items(inputs),
-                deadline,
-                diagnostic,
-                images_after_compaction=None if later is None else image_items(later),
-            )
+            compaction = await self._ensure_capacity(inputs, deadline, diagnostic, after_compaction=later)
             if compaction is not None:
                 checks["compactions"].append(compaction)
                 if later is not None:
@@ -478,7 +536,6 @@ class CodexStructuredSession:
             input_text = "\n".join(part["text"] for part in inputs if part["type"] == "text")
             policy_turn = {"kind": "decision", **turn_signature(inputs)} if self.policy else None
             self.server.policy_turn = policy_turn
-            compactions_known = len(self._capacity.kept_after_compaction) if self.policy else 0
             self._status("inferring")
             diagnostic["input_transport"] = {
                 "mode": "turn_input",
@@ -557,11 +614,8 @@ class CodexStructuredSession:
                     diagnostic["turn_error"] = error_metadata(turn.get("error"))
                     if status != "completed" or final is None:
                         diagnostic["outcome"] = "missing_final_answer" if status == "completed" else "turn_failed"
-                        rejection = read_rejection(error_text(turn.get("error"))) if status == "failed" else None
-                        if rejection is not None:
-                            connection = self.connection_settings.get("connection")
-                            error = refused(connection, self.model, "gpt", rejection)
-                        else:
+                        error = self._refusal(diagnostic) if status == "failed" else None
+                        if error is None:
                             error = AgentProtocolError("Codex policy " + diagnostic["outcome"])
                         if status in ("failed", "interrupted"):
                             error.native_terminal = {
@@ -584,15 +638,22 @@ class CodexStructuredSession:
                             raise AgentProtocolError("Codex policy decision must be an object")
                     diagnostic["outcome"] = "completed"
                     diagnostic["token_usage"] = token_usage
-                    self._last_native_turn = turn_id
-                    self._fresh_context = False
-                    if self._capacity:
-                        diagnostic["native_capacity"]["after"] = await self._capacity_snapshot()
                     if self.policy:
                         # Codex's own compactions within the turn, at its token limit.
                         checks["compactions"] += [
-                            {"method": "auto", "before_images": None, "after_images": kept}
-                            for kept in self._capacity.kept_after_compaction[compactions_known:]
+                            {
+                                "method": "auto",
+                                "request": row["id"],
+                                "before_images": row["input_images"],
+                                "before_image_bytes": row["image_bytes"],
+                                "after_images": None,
+                                "new_images": image_items(inputs),
+                                "new_image_bytes": image_item_bytes(inputs),
+                            }
+                            for row in self._relay_rows(diagnostic)
+                            if row.get("operation_id") == self.server.usage_operation.id
+                            and row.get("event") == "submitted"
+                            and (row.get("kind") == "compaction" or row.get("check", {}).get("kind") == "auxiliary")
                         ]
                         self._check_turn(policy_turn, checks, diagnostic)
                     self._status(

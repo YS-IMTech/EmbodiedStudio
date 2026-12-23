@@ -1,14 +1,13 @@
 """Grok CLI setup for Grok models, and its native compaction."""
 
-import asyncio
 import json
 import os
 from pathlib import Path
 
 from embodied_studio.models.client_settings import client_command, client_option
+from embodied_studio.models.clients.acp.session import slash_compact
 from embodied_studio.models.providers.registry import family_efforts
 from embodied_studio.models.session.context import check_request, request_view, without_trailing_notes
-from embodied_studio.models.session.recovery import durable_json
 
 # The user messages Grok CLI puts after the turn it compacted in on its own: its summary, then a list of the
 # images attached earlier in the session.
@@ -102,28 +101,36 @@ def bind_reply_schema(data, owner, check):
     return True
 
 
+def turn_compactions(owner, records, capacity):
+    """Compactions Grok CLI ran on its own inside a decision turn, at its context limit.
+
+    Each shows as the turn's request that follows it, which bind_reply_schema marks; a retry of that request belongs
+    to the same compaction. Grok's summary request carries only part of its history, so the images before are those
+    the turn started with.
+    """
+    found, following = [], False
+    for record in records:
+        if record.get("state") != "completed":
+            continue
+        marked = bool(record.get("check", {}).get("after_client_compaction"))
+        if marked and not following:
+            found.append(
+                {
+                    "method": "auto",
+                    "before_images": capacity["active_images"],
+                    "before_image_bytes": capacity["active_image_bytes"],
+                    "after_images": record["images"],
+                    "after_image_bytes": record["image_bytes"],
+                }
+            )
+        following = marked
+    return found
+
+
 def schema_binding(owner):
     return "text.format"
 
 
 async def compact(owner):
-    """Request compaction from the owning official client; never rewrite history."""
-    before = len(owner.transport.records)
-    images = owner.transport.active_images
-    result, _ = await owner.rpc(
-        "session/prompt", {"sessionId": owner.persistent_thread_id, "prompt": [{"type": "text", "text": "/compact"}]}
-    )
-    if result.get("stopReason") != "end_turn":
-        raise RuntimeError("Native Grok compaction did not complete")
-    await asyncio.to_thread(owner.transport.drain)
-    durable_json(
-        owner.workspace / f"compaction-{owner.operation.id}.json",
-        {
-            "session_id": owner.persistent_thread_id,
-            "native_command": "/compact",
-            "rpc_result": result,
-            "http_requests": [r.get("id") for r in owner.transport.records[before:]],
-            "subsequent_http_image_limit_still_enforced": True,
-        },
-    )
-    return {"method": "/compact", "before_images": images, "after_images": None}
+    """Compact with Grok's public /compact command, which it acknowledges after its summary request."""
+    return await slash_compact(owner)

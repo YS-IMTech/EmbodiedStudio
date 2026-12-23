@@ -1,23 +1,21 @@
-"""Per-request image limits of a connection's models, and endpoint refusals read the same way.
+"""Per-request image limits of a connection's models, measured through their clients, and refusals read the same way.
 
-How many images one request may carry depends on the service behind a connection, not only on the
-model family: GPT takes 100 on Amazon Bedrock and 50 through a gateway to Azure OpenAI. The lowest
-known limit applies: the family's, the connection's own setting, or the one measured when the model
-was verified or learned when the endpoint refused a request. A refusal is explained in Studio's own
-words for every client; the provider's text is never kept.
+How many images one request may carry, and how many image bytes, depends on the service behind a
+connection and on the model, not on the model family. Qualification measures both through the family's
+own client, counted where the Studio relay forwards the requests: the count with small images and the
+bytes with camera frames encoded as an evaluation encodes them. Probing stops at the same ceilings on
+every route; a route that refuses nothing up to a ceiling takes at least that much. The lowest known
+value applies (see ``compaction.route_limits``). A refusal is explained in Studio's own words for every
+client; the provider's text is never kept.
 """
 
 from __future__ import annotations
 
 import base64
 from io import BytesIO
-import json
 import re
-from urllib.error import HTTPError, URLError
-from urllib.request import Request
 
 from embodied_studio.models.agents.runtime import AgentProtocolError
-from embodied_studio.models.authenticated_http import ANTHROPIC_VERSION, api_root, open_without_redirects
 
 # Refusals that name the limit, most specific first.
 _NAMED_LIMIT = (
@@ -31,16 +29,27 @@ _NAMED_LIMIT = (
 )
 _IMAGE_COUNT = re.compile(r"too many images|number of images|image count", re.I)
 _PAYLOAD = re.compile(
-    r"(?:request|payload|entity|body) (?:is )?too large|exceeds the maximum (?:request|payload) size", re.I
+    r"(?:request|payload|entity|body|message)[ _](?:is )?too[ _]large"
+    r"|exceeds the maximum (?:allowed |request |payload |message )?size"
+    r"|(?:request|payload|message) size exceeds|media (?:inputs )?exceeds?|media budget",
+    re.I,
 )
 _CONTEXT = re.compile(
-    r"context (?:length|window)|maximum context|prompt is too long|input is too long|too many tokens", re.I
+    r"context (?:length|window|token budget)|maximum context|prompt is too long|input is too long|too many tokens",
+    re.I,
 )
 _PARAMETER = re.compile(
     r"UnsupportedParamsError|does not support parameters?|unsupported parameter|unrecognized request argument", re.I
 )
 # Refusals that mean "fewer images" while a limit is measured.
 TOO_MANY = ("image_count", "payload_size", "context_length")
+# The ceilings of a measurement, the same for every route: images per request, and image bytes per request.
+PROBE_IMAGES = 600
+PROBE_IMAGE_BYTES = 64 * 1024 * 1024
+# The largest request a Studio relay or client pipe carries: a measurement's image bytes and room for its text.
+REQUEST_BODY_LIMIT = PROBE_IMAGE_BYTES + 32 * 1024 * 1024
+# The size of the images a count measurement sends: some clients drop smaller images.
+PROBE_IMAGE_SIDE = 64
 
 
 class EndpointRejection(AgentProtocolError):
@@ -94,115 +103,121 @@ def explain(rejection, *, images=None, recorded=False):
             "or set the connection's image limit per request"
         )
     if kind == "payload_size":
-        return "The endpoint refused the request size; lower the image threshold or the connection's image limit"
+        later = "; later sessions on this connection compact before reaching it" if recorded else ""
+        return f"The endpoint refused the size of the request's images{later}"
     if kind == "context_length":
         return "The request exceeds the endpoint's context window; lower the image threshold"
     return "The endpoint refused a parameter that the client sent for this model"
 
 
-def refused(connection, model, family, rejection, *, images=None):
-    """Keep the limit a refusal names for this connection's model; return the error to raise."""
-    recorded = False
-    if rejection["kind"] == "image_count" and rejection.get("limit") and connection and isinstance(model, str):
-        from embodied_studio.models.connections import ConnectionStore
+def refused(connection, model, family, rejection, *, images=None, image_bytes=None):
+    """Keep the lower limit a refusal shows for this connection's model; return the error to raise.
 
+    A refused image count keeps the limit the refusal names; a refused size keeps the refused request's
+    image bytes as a bound the next requests stay below.
+    """
+    from embodied_studio.models.connections import ConnectionStore
+
+    recorded = False
+    limits = {}
+    if rejection["kind"] == "image_count" and rejection.get("limit"):
+        limits["images"] = rejection["limit"]
+    elif rejection["kind"] == "payload_size" and type(image_bytes) is int and image_bytes > 1:
+        limits["image_bytes"] = image_bytes - 1
+    if limits and connection and isinstance(model, str):
         try:
-            ConnectionStore().record_image_limit(
-                connection, model, family=family, images=rejection["limit"], source="refused"
-            )
+            ConnectionStore().record_limits(connection, model, family=family, source="refused", **limits)
             recorded = True
         except (OSError, ValueError):
             pass  # A read-only host still explains the refusal.
     return EndpointRejection(explain(rejection, images=images, recorded=recorded), rejection)
 
 
-def _tiny_image():
+def probe_image(index=0):
+    """A small image data URI for measuring a route's image count; each ``index`` below 1,024 has its own colour."""
     from PIL import Image
 
     capture = BytesIO()
-    Image.new("RGB", (16, 16), (56, 119, 173)).save(capture, format="PNG")
-    return base64.b64encode(capture.getvalue()).decode("ascii")
+    colour = (index % 256, (119 + 37 * (index // 256)) % 256, 173)
+    Image.new("RGB", (PROBE_IMAGE_SIDE, PROBE_IMAGE_SIDE), colour).save(capture, format="PNG")
+    return "data:image/png;base64," + base64.b64encode(capture.getvalue()).decode("ascii")
 
 
-def _sender(connection, family, model):
-    """A function sending one request with ``n`` tiny images in the family client's own API, if Studio can."""
-    from embodied_studio.models.connections import ENDPOINT_PROVIDERS, connection_secret
+def probe_frame(seed):
+    """A camera frame for measuring a route's image bytes: a lit scene with texture and sensor noise, at the
+    default camera resolution and encoded as an evaluation encodes its camera images."""
+    import numpy as np
 
-    provider = connection.get("provider")
-    if provider not in ENDPOINT_PROVIDERS:
-        return None  # Bedrock and ChatGPT keep the family limits measured on them.
-    root = api_root(connection["base_url"])
-    key = connection_secret(connection)
-    image = _tiny_image()
-    prompt = "Reply with the number of images."
-    if family in ("gpt", "grok"):
-        url, headers = root + "/v1/responses", {"Authorization": "Bearer " + key}
+    from embodied_studio.policies.decisions.prompt import jpeg_data_uri
 
-        def body(n):
-            parts = [{"type": "input_image", "image_url": "data:image/png;base64," + image}] * n
-            content = [{"type": "input_text", "text": prompt}, *parts]
-            return {"model": model, "max_output_tokens": 16, "input": [{"role": "user", "content": content}]}
-    elif family == "kimi":
-        url, headers = root + "/v1/chat/completions", {"Authorization": "Bearer " + key}
-
-        def body(n):
-            parts = [{"type": "image_url", "image_url": {"url": "data:image/png;base64," + image}}] * n
-            content = [{"type": "text", "text": prompt}, *parts]
-            return {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": content}]}
-    elif family == "claude":
-        url, headers = root + "/v1/messages", {"x-api-key": key, "anthropic-version": ANTHROPIC_VERSION}
-
-        def body(n):
-            parts = [{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": image}}] * n
-            content = [{"type": "text", "text": prompt}, *parts]
-            return {"model": model, "max_tokens": 16, "messages": [{"role": "user", "content": content}]}
-    elif family == "gemini":
-        url = root + f"/v1beta/models/{model}:generateContent"
-        headers = {"x-goog-api-key": key} if provider == "google" else {"Authorization": "Bearer " + key}
-
-        def body(n):
-            parts = [{"text": prompt}, *[{"inlineData": {"mimeType": "image/png", "data": image}}] * n]
-            return {"contents": [{"role": "user", "parts": parts}], "generationConfig": {"maxOutputTokens": 16}}
-    else:
-        return None
-
-    def send(n):
-        data = json.dumps(body(n)).encode()
-        request = Request(url, data=data, headers={**headers, "Content-Type": "application/json"}, method="POST")
-        try:
-            with open_without_redirects(request, timeout=120) as response:
-                response.read()
-            return True
-        except HTTPError as error:
-            with error:
-                rejection = read_rejection(error.read(), error.code)
-            return rejection if rejection and rejection["kind"] in TOO_MANY else None
-        except (URLError, OSError, ValueError):
-            return None
-
-    return send
+    random = np.random.default_rng(seed)
+    height, width = 480, 640
+    y, x = np.mgrid[0:height, 0:width].astype(np.float32)
+    scene = np.stack([90 + 60 * np.sin(x / 97 + seed), 110 + 50 * np.cos(y / 71), 130 + 40 * np.sin((x + y) / 53)], -1)
+    for _ in range(12):
+        top, left = random.integers(0, height - 60), random.integers(0, width - 60)
+        scene[top : top + random.integers(30, 160), left : left + random.integers(30, 200)] = random.integers(0, 255, 3)
+    scene += random.normal(0, 9, scene.shape)
+    return jpeg_data_uri(np.clip(scene, 0, 255).astype(np.uint8))
 
 
-def measure_image_limit(connection, family, model, ceiling):
-    """The most images one request to ``model`` takes, up to ``ceiling``, found with tiny images.
+def data_uri_bytes(uri):
+    """The base64 bytes of an image data URI: the image bytes a request carries for it."""
+    return len(uri) - uri.index(",") - 1 if isinstance(uri, str) and "," in uri else 0
 
-    Most routes take the family's limit, so this is usually one request. None when the route is not
-    measured here, or a request fails for another reason (credential, rate limit, outage).
+
+def request_images(value):
+    """The images of a request in any client wire and their base64 bytes: image parts with a data URL or inline
+    base64 data, wherever the request holds them; data URLs inside text are not images."""
+    if isinstance(value, list):
+        counts = [request_images(item) for item in value]
+        return sum(count for count, _ in counts), sum(size for _, size in counts)
+    if isinstance(value, dict):
+        if "inlineData" in value or "inline_data" in value:
+            inline = value.get("inlineData", value.get("inline_data"))
+            return 1, len(inline.get("data") or "") if isinstance(inline, dict) else 0
+        if value.get("type") in ("image_url", "image", "input_image"):
+            url = value.get("image_url")
+            url = url.get("url") if isinstance(url, dict) else url
+            source = value.get("source") if isinstance(value.get("source"), dict) else {}
+            return 1, data_uri_bytes(url) if isinstance(url, str) else len(source.get("data") or "")
+        return request_images(list(value.values()))
+    return 0, 0
+
+
+def measure_limit(send, ceiling, *, named=True):
+    """The largest ``n`` up to ``ceiling`` that ``send(n)`` accepts, and whether the route takes at least that.
+
+    ``send(n)`` returns True when the route accepted a request of size ``n``, a refusal (``read_rejection``)
+    when it turned the request down for its size, or None when the request failed for another reason
+    (credential, rate limit, outage); the measurement then has no result. With ``named``, an image count a
+    refusal names is tried first. A route that accepts ``ceiling``, or refuses only for its context window,
+    takes at least the result. Returns ``(n, at_least)``, or None.
     """
-    send = _sender(connection, family, model) if ceiling else None
-    if send is None:
-        return None
     outcome = send(ceiling)
-    if outcome is True or outcome is None:
-        return ceiling if outcome else None
-    named = outcome.get("limit")
-    if named and named < ceiling and send(named) is True:
-        return named
-    low, high = 1, ceiling - 1  # The verified decision already sent an image.
+    if outcome is None:
+        return None
+    if outcome is True:
+        return ceiling, True
+    kinds = {outcome["kind"]}
+    limit = outcome.get("limit")
+    if named and limit and limit < ceiling:
+        outcome = send(limit)
+        if outcome is None:
+            return None
+        if outcome is True:
+            return limit, False
+        kinds.add(outcome["kind"])
+        ceiling = limit
+    low, high = 0, ceiling - 1
     while low < high:
         middle = (low + high + 1) // 2
         outcome = send(middle)
         if outcome is None:
             return None
-        low, high = (middle, high) if outcome is True else (low, middle - 1)
-    return low
+        if outcome is True:
+            low = middle
+        else:
+            high = middle - 1
+            kinds.add(outcome["kind"])
+    return (low, kinds == {"context_length"}) if low else None

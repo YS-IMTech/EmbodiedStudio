@@ -13,10 +13,17 @@ import signal
 import sys
 import uuid
 
-from embodied_studio.models.client_settings import client, client_executable, client_options
+from embodied_studio.models.client_settings import (
+    ClientCheckFailed,
+    UnsupportedClient,
+    agent_clients,
+    client,
+    client_executable,
+    client_name,
+    install_command,
+)
 from embodied_studio.models.session.context import CHECK_FAILED
 
-IMAGE_BYTES = 16 * 1024 * 1024
 # Routes that speak the Anthropic Messages API: the official API, or a compatible endpoint chosen for Claude.
 MESSAGES_ROUTES = ("anthropic", "openai-compatible")
 WORKER = "embodied_studio.models.providers.claude.worker"
@@ -54,21 +61,37 @@ def worker_python(settings):
     return configured or (str(installed) if installed and installed.is_file() else sys.executable)
 
 
+def sdk_package(settings):
+    """The installed Claude Agent SDK package's metadata; nothing is started.
+
+    It is the package in the SDK directory (``sdk_path``), else the one this interpreter imports; None when
+    none is installed.
+    """
+    from importlib import metadata
+
+    name = agent_clients()["claude"]["package"]
+    sdk = sdk_path(settings)
+    found = metadata.distributions(name=name, path=[sdk]) if sdk else metadata.distributions(name=name)
+    return next(iter(found), None)
+
+
+def sdk_version(settings):
+    """The installed Claude Agent SDK release (``sdk_package``), or None when none is installed."""
+    package = sdk_package(settings)
+    return package.version if package else None
+
+
 def is_claude(model):
     return isinstance(model, str) and ("anthropic.claude-" in model or model.startswith("claude-"))
 
 
-def claude_request_limit(settings):
-    from embodied_studio.models.session.compaction import image_capacity
-
-    return image_capacity(settings, "claude", bind_connection=True)
-
-
 def claude_capacity(settings):
-    """The Claude session envelope: the family's image limit, unless the client sets a smaller one."""
-    if "capacity" in client_options(settings):
-        return client_options(settings)["capacity"]
-    return {"images": claude_request_limit(settings), "image_bytes": IMAGE_BYTES}
+    """The images and image bytes one request may carry on the selected route (``route_limits``); None where
+    none is known."""
+    from embodied_studio.models.session.compaction import route_limits
+
+    limits = route_limits(settings, bind_connection=True)
+    return {"images": limits["images"], "image_bytes": limits["image_bytes"]}
 
 
 def validate_claude(settings):
@@ -100,15 +123,21 @@ def validate_claude(settings):
         raise ValueError("Select a Claude model ID for the chosen Bedrock, Anthropic or compatible connection")
     if settings["effort"] not in family_efforts("claude"):
         raise ValueError("Select a Claude native reasoning effort")
-    limits = claude_capacity(settings)
-    if (
-        not isinstance(limits, dict)
-        or set(limits) != {"images", "image_bytes"}
-        or any(type(v) is not int or v < 1 for v in limits.values())
-        or limits["images"] > claude_request_limit(settings)
-        or limits["image_bytes"] > IMAGE_BYTES
-    ):
-        raise ValueError("Claude capacity must stay within the qualified transport envelope")
+
+
+def worker_path(settings):
+    """The worker's import path. The SDK's own dependency directory comes first, as the installer checks it: its
+    MCP stack may need a newer pydantic than the one installed beside Studio."""
+    from embodied_studio.resources.paths import PACKAGE_ROOT
+
+    paths = [str(PACKAGE_ROOT.parent)]
+    sdk = sdk_path(settings)
+    if sdk:
+        directory = Path(sdk).absolute()
+        if not (directory / "claude_agent_sdk" / "__init__.py").is_file():
+            raise ValueError("Configured Claude SDK dependency directory is unavailable")
+        paths.insert(0, str(directory))
+    return os.pathsep.join(paths)
 
 
 def worker_environment(settings, workspace):
@@ -163,20 +192,9 @@ def worker_environment(settings, workspace):
         )
     else:
         environment["CLAUDE_CODE_USE_BEDROCK"] = "1"
-    from embodied_studio.resources.paths import PACKAGE_ROOT
-
-    # The SDK's private dependency directory comes first, as the installer checks it: its MCP stack may need
-    # a newer pydantic than the one installed beside Studio.
-    paths = [str(PACKAGE_ROOT.parent)]
-    sdk = sdk_path(settings)
-    if sdk:
-        directory = Path(sdk).absolute()
-        if not (directory / "claude_agent_sdk" / "__init__.py").is_file():
-            raise ValueError("Configured Claude SDK dependency directory is unavailable")
-        paths.insert(0, str(directory))
     environment.update(
         {
-            "PYTHONPATH": os.pathsep.join(paths),
+            "PYTHONPATH": worker_path(settings),
             "PYTHONDONTWRITEBYTECODE": "1",
             "CLAUDE_CONFIG_DIR": str(workspace / ".claude-native"),
             "ANTHROPIC_DEFAULT_OPUS_MODEL": settings["model"],
@@ -191,24 +209,16 @@ def worker_environment(settings, workspace):
 
 
 def require_sdk(settings):
-    """The worker's interpreter, once the SDK it imports is within the verified version range."""
+    """The worker's interpreter and the Claude Agent SDK release it imports (``sdk_version``), once one is installed."""
     python = worker_python(settings)
     if not Path(python).is_file():
         raise ValueError("Configure a Python executable with the Claude Agent SDK")
-    from embodied_studio.models.client_versions import require_version
-
-    # Check the SDK the worker imports: its dependency directory, or else this interpreter's own install.
-    sdk = sdk_path(settings)
-    if sdk:
-        installed = Path(sdk) / "claude_agent_sdk" / "_version.py"
-        if installed.is_file():
-            require_version("claude", installed.read_text(encoding="utf-8"))
-    elif python == sys.executable:
-        from importlib import metadata
-
-        with contextlib.suppress(metadata.PackageNotFoundError):
-            require_version("claude", metadata.version("claude-agent-sdk"))
-    return python
+    version = sdk_version(settings)
+    if version is None:
+        raise UnsupportedClient(
+            f"{client_name('claude')} is not installed. Install it with: {install_command('claude')}"
+        )
+    return python, version
 
 
 async def write_line(process, value):
@@ -246,6 +256,8 @@ async def spawn_worker(python, settings, root, config, *, module=WORKER, inherit
     try:
         await write_line(process, config)
         reply = await asyncio.wait_for(read_line(process), 60)
+        if reply.get("start_check"):
+            raise ClientCheckFailed(reply["start_check"], family="claude", model=settings["model"])
         if reply.get("ready") is not True or reply.get("thread_id") != config["session_id"]:
             raise RuntimeError("Claude SDK did not establish the owned session")
     except BaseException:
@@ -340,7 +352,7 @@ class ClaudePolicySession:
             self.process = None
             self.resume = True
         self._schema = schema
-        python = require_sdk(self.settings)
+        python, _ = require_sdk(self.settings)
         from embodied_studio.models.session.compaction import image_threshold
 
         # Settings errors (e.g. an image threshold above this model's capacity) must surface before a worker
@@ -403,8 +415,14 @@ class ClaudePolicySession:
                 if rejection:
                     from embodied_studio.models.session.image_limits import refused
 
-                    images = rejection.get("images")
-                    raise refused(self.connection, self.settings["model"], "claude", rejection, images=images)
+                    raise refused(
+                        self.connection,
+                        self.settings["model"],
+                        "claude",
+                        rejection,
+                        images=rejection.get("images"),
+                        image_bytes=rejection.get("image_bytes"),
+                    )
                 raise RuntimeError("Claude native decision failed; original evidence retained")
             return response["result"]
         except BaseException:

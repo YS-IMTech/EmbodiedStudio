@@ -1,17 +1,17 @@
 """Defaults for known models, separate from saved connections.
 
 The entries below are the models Studio knows by name. They supply friendly
-selectors (``gpt/gpt-6-astra``), display names, native IDs and recorded image
-limits. They never decide availability: a connection's catalogue lists what
-it offers, every listed model belongs to the family of the connection's client,
-and one verification request establishes image input and Thinking. No network
-request occurs when reading these defaults.
+selectors (``gpt/gpt-6-astra``), display names and native IDs. They never decide
+availability or limits: a connection's catalogue lists what it offers, every listed
+model belongs to the family of the connection's client, and qualification establishes
+image input, Thinking and the image limits through that client. No network request
+occurs when reading these defaults.
 """
 
 from dataclasses import dataclass
 import re
 
-from embodied_studio.models.client_versions import client_name
+from embodied_studio.models.client_settings import client_name
 from embodied_studio.models.providers.selection import (
     ADAPTERS,
     BEDROCK_NAMESPACES,
@@ -161,6 +161,18 @@ _MODELS = (
             ("amazon-bedrock", "us.anthropic.claude-fable-5-1"),
             ("anthropic", "claude-fable-5-1"),
             ("openai-compatible", "claude-fable-5.1"),
+        ),
+    ),
+    ModelSpec(
+        "claude/opus-5.6",
+        "claude",
+        "Claude Opus 5.6",
+        _CLAUDE_EFFORTS,
+        _CLAUDE,
+        (
+            ("amazon-bedrock", "us.anthropic.claude-opus-5-6"),
+            ("anthropic", "claude-opus-5-6"),
+            ("openai-compatible", "claude-opus-5.6"),
         ),
     ),
     ModelSpec(
@@ -374,12 +386,6 @@ def validate_model_selection(identifier, effort=None, *, provider=None, family=N
         "model_family": spec.family,
         "effort": chosen,
     }
-
-
-# Images one request may carry, as each family's API enforces it on Amazon Bedrock; every model of a
-# family shares its limit. A route that takes fewer lowers it: see compaction.image_limit. None: no
-# known limit.
-FAMILY_IMAGE_LIMITS = {"claude": 600, "gpt": 100, "kimi": 100, "grok": 100, "gemini": None}
 
 
 def critic_image_bytes(native_id):

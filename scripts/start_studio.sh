@@ -15,14 +15,16 @@ fi
 if [ ! -f deploy/profiles.json ]; then
   assets=${EMBODIED_STUDIO_BENCHMARKS:-datasets/robocha-40}/assets
   [ -d "$assets" ] || { echo "Run bash scripts/download_robocha40.sh first." >&2; exit 1; }
-  codex=$(ls runtime/tools/codex-*/package/vendor/x86_64-unknown-linux-musl/bin/codex | sort -V | tail -n 1)
+  # runtime/tools/codex links to the Codex release scripts/install_studio.sh installed or selected last.
+  codex=runtime/tools/codex/codex
   blender=$(ls runtime/tools/blender-*-linux-x64/blender | sort -V | tail -n 1)
   "$cli" environment configure --output deploy --write-root "$PWD" --agent-executable "$codex" --blender "$blender" \
     --sim-python runtime/native-env/bin/python --policy-python runtime/control-env/bin/python \
     --assets-root "$assets"
 fi
 set +u
+# The deployment's paths and the selected agent clients, as in a shell that ran scripts/activate.sh.
 # shellcheck disable=SC1091
-. deploy/environment.sh
+. scripts/activate.sh
 set -u
 exec "$cli" studio start "$@"

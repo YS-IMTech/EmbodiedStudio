@@ -115,7 +115,7 @@ async function verifySceneModel(model, effort) {
   modelState.sceneReady = false;
   $("check-scene-model").disabled = true;
   updateQueue();
-  $("scene-model-status").textContent = ui("Checking the selected model…");
+  $("scene-model-status").textContent = ui("Checking the selected model… the first check of a client release takes a few minutes");
   try {
     const catalog = await api("authoring/models?" + new URLSearchParams({...connectionSelection("scene"), model, effort}),
       undefined, "GET", VERIFY_READ);
@@ -248,7 +248,7 @@ async function verifyEvaluationModel(model, effort, entered = false) {
   const request = ++modelState.catalogRequest;
   modelState.vlmReady = false;
   updateQueue();
-  $("vlm-status").textContent = ui("Checking the selected model…");
+  $("vlm-status").textContent = ui("Checking the selected model… the first check of a client release takes a few minutes");
   const endpoint = $("service-endpoint").value.trim();
   try {
     const existing = modelState.modelCatalog.find(item => item.model === model);

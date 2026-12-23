@@ -204,7 +204,7 @@ class AuthoringService:
         validate_selection(catalog, critic, config.critic_effort)
         for chosen, chosen_effort in dict.fromkeys(((model, config.effort), (critic, config.critic_effort))):
             row = next((item for item in catalog if item["model"] == chosen), None)
-            # The first build with a model and Thinking level verifies them with one request.
+            # The first build with a model and Thinking level, or with a new client release, qualifies them.
             if row is not None and row.get("validation_status") is not None and not is_verified(row, chosen_effort):
                 self.models(config.connection, config.provider, model=chosen, effort=chosen_effort)
         # The job runs exactly the native models validated on this connection's route.

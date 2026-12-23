@@ -17,7 +17,7 @@ _SCHEMA_CACHE = {}
 
 
 def validate_protocol_schema(document):
-    """Check consumed protocol capabilities, not a guessed CLI version range."""
+    """Check the protocol capabilities Studio consumes, whatever the CLI's release."""
     methods = {}
     for branch in document.get("oneOf", []):
         properties = branch.get("properties", {})
@@ -84,9 +84,8 @@ def protocol_capabilities(binary, *, environment=None):
 def check_installation(binary, *, environment=None):
     """Check the CLI and its required companion without authentication or inference.
 
-    Use the selected binary's features and generated schema. Its version must lie in
-    the range configs/agent-clients.json pins; check_distribution and every launch
-    check it. Enabled external Code Mode requires its matching executable.
+    Use the selected binary's features and generated schema. Enabled external Code
+    Mode requires its matching executable.
     """
     binary = Path(binary).resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
@@ -170,9 +169,6 @@ def check_distribution(binary: Path) -> dict:
     binary = binary.expanduser().resolve(strict=True)
     if not os.access(binary, os.X_OK):
         raise ValueError("The native Codex executable is not executable.")
-    from embodied_studio.models.client_versions import require_command_version
-
-    require_command_version("gpt", str(binary))
     with tempfile.TemporaryDirectory(prefix="codex-installation-check-") as directory:
         scratch = Path(directory)
         home = scratch / "home"

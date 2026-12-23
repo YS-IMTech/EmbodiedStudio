@@ -2,11 +2,12 @@
 
 A model is selectable when its connection's catalogue lists it; it belongs to the family of
 the client that reaches it through that connection. Its Thinking levels come from the vendor's
-metadata when that states them, otherwise from the family client's vocabulary. One
-verification request (an image, a structured decision and the chosen Thinking level) settles
-the rest, and its result is kept per connection and model. Each model carries one status:
-``verified``, ``unverified`` (Not yet verified) or ``no_image_input``; only the last cannot be
-selected, because policies observe camera images.
+metadata when that states them, otherwise from the family client's vocabulary. Qualification
+(``qualify``) settles the rest for the installed client release: a decision with images at the
+chosen Thinking level, a compaction, and the model's image limits measured through the client.
+Its result is kept per connection and model and counts only for the release that passed it.
+Each model carries one status: ``verified``, ``unverified`` (Not yet verified) or
+``no_image_input``; only the last cannot be selected, because policies observe camera images.
 """
 
 from __future__ import annotations
@@ -18,10 +19,17 @@ import uuid
 
 from embodied_studio.models.agents.registry import ACCOUNT_BACKEND, agent_backend
 from embodied_studio.models.agents.runtime import AgentProtocolError
-from embodied_studio.models.client_settings import MISSING_CLIENT, UnsupportedClient, client_executable, with_client
-from embodied_studio.models.client_versions import client_name
+from embodied_studio.models.client_settings import (
+    MISSING_CLIENT,
+    ClientCheckFailed,
+    UnsupportedClient,
+    client_executable,
+    client_name,
+    with_client,
+)
 from embodied_studio.models.providers.registry import family_efforts
 from embodied_studio.models.providers.selection import ACP_FAMILIES, selection
+from embodied_studio.models.session.context import CHECK_FAILED
 from embodied_studio.models.session.image_limits import EndpointRejection
 
 VERIFIED = "verified"
@@ -32,7 +40,7 @@ NO_IMAGE_DETAIL = "This model does not accept image input"
 NOT_ON_HOST = "MLLM model is not available on this host"
 CREDENTIAL_REJECTED = "The selected API credential was rejected"
 INVALID_DIRECTORY = "Provider returned an invalid model directory"
-# ``verify`` values: always send one verification request, never, or only for a selection not yet verified.
+# ``verify`` values: always qualify, never, or only a selection the installed client release has not passed.
 AUTO = "auto"
 # The model-service protocol: each session opens with the system prompt and each observation carries the reply schema.
 PROTOCOL_VERSION = 1
@@ -86,7 +94,7 @@ def validate_selection(models, model, effort, *, compaction=None):
 
 
 def is_verified(row, effort):
-    """Whether one verification request already passed for this model and Thinking level."""
+    """Whether the installed client release already passed qualification with this model and Thinking level."""
     return row.get("validation_status") == VERIFIED and effort in (row.get("verified_efforts") or ())
 
 
@@ -391,6 +399,9 @@ def _merge_route_directory(discovered, directory):
             merged["model_family"] = listed.get("model_family") or entry.get("model_family")
             if entry.get("image_input") is None:
                 merged["image_input"] = listed.get("image_input")
+            if entry.get("display_name") == entry["model"]:
+                # A client row named only by its ID keeps the name the route's directory gives.
+                merged["display_name"] = listed.get("display_name") or entry["model"]
         entries[entry["model"]] = merged
     served = directory.get("compatible_endpoint_models")
     if served is not None:
@@ -423,7 +434,7 @@ def capabilities(settings, workspace, *, explicit=False):
         client = ServiceClient(
             url=settings["endpoint"],
             client_id=identity,
-            request_timeout_s=80 if settings.get("verify") else 45,
+            request_timeout_s=QUALIFICATION_WAIT if settings.get("verify") else 45,
             max_connect_attempts=1,
         )
         try:
@@ -592,12 +603,16 @@ def _row_status(row):
     return status
 
 
-def _catalog_row(row, settings, connection, check):
-    """Attach the route's image limits and this connection's verification result to one row."""
+def _catalog_row(row, settings, connection, check, installed=None):
+    """Attach the route's image limits and this connection's qualification result to one row.
+
+    ``installed(family)`` is the release of the family's client on this host: a qualification counts only for
+    the release that passed it.
+    """
     from embodied_studio.models.connections import connection_family
     from embodied_studio.models.providers.selection import model_family
     from embodied_studio.models.service.settings import DEFAULT_EVALUATION_IMAGE_THRESHOLD
-    from embodied_studio.models.session.compaction import compaction_options, image_limit
+    from embodied_studio.models.session.compaction import compaction_options, route_limits
 
     wire_model = row["model"]
     family = (
@@ -616,13 +631,12 @@ def _catalog_row(row, settings, connection, check):
         "compaction": {"image_threshold": DEFAULT_EVALUATION_IMAGE_THRESHOLD},
     }
     options = compaction_options(family)
-    capacity, source = image_limit(proposal, family, connection=connection)
+    limits = route_limits(proposal, connection=connection)
     result = {
         **row,
         "model_family": family,
-        "image_capacity": capacity,
-        "image_capacity_source": source,
-        "compaction_options": {**options, "min_images": 1, "max_images": capacity},
+        **_limit_fields(limits, check),
+        "compaction_options": {**options, "min_images": 1, "max_images": limits["images"]},
     }
     status = _row_status(row)
     detail = row.get("validation_detail")
@@ -639,8 +653,15 @@ def _catalog_row(row, settings, connection, check):
             status, detail = NO_IMAGE_INPUT, "Verification found that this model does not accept image input"
             result["image_input"] = False
         elif check["verified_efforts"]:
-            status, detail = VERIFIED, None
-            result.update(image_input=True, access_verified=True, verified_efforts=list(check["verified_efforts"]))
+            qualified = (check.get("client") or {}).get("version")
+            current = (installed or (lambda family: installed_client_version(settings, family)))(family)
+            if qualified is not None and qualified == current:
+                status, detail = VERIFIED, None
+                result.update(image_input=True, access_verified=True, verified_efforts=list(check["verified_efforts"]))
+            elif qualified is not None and not detail:
+                now = f"{current} is" if current else "client is"
+                detail = f"Qualified with {client_name(family)} {qualified}; the installed {now} not yet qualified"
+            result["qualified_client"] = check.get("client")
         result["checked_at"] = check.get("checked_at")
     if status == NO_IMAGE_INPUT and not detail:
         detail = NO_IMAGE_DETAIL
@@ -664,7 +685,14 @@ def build_connection_catalog(result, settings, connection, *, store=None):
     for model, check in checks.items():
         if model not in rows:
             rows[model] = {**_capability_row(model, check["model_family"], connection.get("provider")), "listed": False}
-    models = [_catalog_row(row, settings, connection, checks.get(model)) for model, row in rows.items()]
+    releases = {}
+
+    def installed(family):
+        if family not in releases:
+            releases[family] = installed_client_version(settings, family)
+        return releases[family]
+
+    models = [_catalog_row(row, settings, connection, checks.get(model), installed) for model, row in rows.items()]
     return {
         **result,
         "protocol_version": PROTOCOL_VERSION,
@@ -687,10 +715,11 @@ def selection_family(connection, model, settings=None):
 
 
 def select_model(catalog, settings, connection, workspace, *, verify=AUTO, store=None):
-    """The catalogue for one bound selection; verify it with one request when ``verify`` asks.
+    """The catalogue for one bound selection; qualify it (``qualify``) when ``verify`` asks.
 
-    ``verify=True`` always verifies; ``AUTO`` verifies a model and Thinking level not yet verified on
-    this connection (a model the catalogue does not list is added for the check); ``False`` never does.
+    ``verify=True`` always qualifies; ``AUTO`` qualifies a model and Thinking level the installed client release
+    has not passed on this connection (a model the catalogue does not list is added for the check); ``False``
+    never does.
     """
     model, effort = settings["model"], settings["effort"]
     family = selection(settings)["model_family"]
@@ -809,7 +838,14 @@ def connection_capabilities(
     if selected["provider"] in OFFICIAL_PROVIDERS:
         result = _official_catalog(owned)
     else:
-        result = asyncio.run(_discover(selected, workspace))
+        try:
+            result = asyncio.run(_discover(selected, workspace))
+        except ClientCheckFailed as failure:
+            # A client that reads its catalogue from a session it starts fails qualification there already.
+            passed = ((store.checks_for(owned).get(failure.model) or {}).get("passed")) or {}
+            version = installed_client_version(selected, failure.family)
+            rule = _RuleFailed("decision", str(failure))
+            raise UnsupportedClient(_unsupported(failure.family, version, failure.model, rule, passed)) from None
     catalog = build_connection_catalog(
         {
             **result,
@@ -828,9 +864,9 @@ def connection_capabilities(
 
 
 def verify_connection_selection(catalog, settings, workspace, *, store=None, connection=None):
-    """Verify one exact model and effort through its client with one request; record the result."""
+    """Qualify the installed client with one exact model and effort (``qualify``); record and return the result."""
     from embodied_studio.models.service.settings import evaluation_selection
-    from embodied_studio.models.session.compaction import validate_policy_compaction
+    from embodied_studio.models.session.compaction import route_limits, validate_policy_compaction
 
     model, effort = settings["model"], settings["effort"]
     compact = evaluation_selection(compaction=settings.get("compaction"))["vlm_compaction"]
@@ -851,7 +887,7 @@ def verify_connection_selection(catalog, settings, workspace, *, store=None, con
     store = store or _store()
     identity = (connection or {}).get("id") or settings.get("connection")
     try:
-        _probe_decision(settings, workspace)
+        entry = qualify(settings, workspace, store=store, identity=identity)
     except ImageInputRejected as error:
         _record(store, identity, model, family=family, image_input=False)
         checked = {
@@ -863,11 +899,6 @@ def verify_connection_selection(catalog, settings, workspace, *, store=None, con
             "verified_efforts": [],
         }
         return {**catalog, "models": [checked], "catalog": {**catalog.get("catalog", {}), "access_verified": False}}
-    entry = _record(store, identity, model, family=family, effort=effort) or {}
-    measured = _measure_image_limit(store, identity, model, family, entry)
-    if measured is not None:
-        options = {**(row.get("compaction_options") or {}), "max_images": measured["image_capacity"]}
-        row = {**row, **measured, "compaction_options": options}
     chosen = {
         **row,
         "validation_status": VERIFIED,
@@ -876,30 +907,34 @@ def verify_connection_selection(catalog, settings, workspace, *, store=None, con
         "access_verified": True,
         "image_input": True,
         "verified_efforts": entry.get("verified_efforts") or [effort],
+        "qualified_client": entry.get("client"),
     }
     if entry.get("checked_at"):
         chosen["checked_at"] = entry["checked_at"]
+    try:
+        limits = route_limits({"model": model}, connection=store.get(identity), store=store) if identity else None
+    except (OSError, ValueError):
+        limits = None
+    if limits is not None:
+        options = {**(row.get("compaction_options") or {}), "max_images": limits["images"]}
+        chosen.update(_limit_fields(limits, entry), compaction_options=options)
     return {**catalog, "models": [chosen], "catalog": {**catalog.get("catalog", {}), "access_verified": True}}
 
 
-def _measure_image_limit(store, identity, model, family, entry):
-    """Measure a verified model's image limit with tiny images, once; the row fields it changes."""
-    from embodied_studio.models.providers.registry import FAMILY_IMAGE_LIMITS
-    from embodied_studio.models.session.compaction import image_limit
-    from embodied_studio.models.session.image_limits import measure_image_limit
-
-    if not identity or (entry.get("image_limit") or {}).get("source") == "measured":
-        return None
-    try:
-        connection = store.get(identity)
-        images = measure_image_limit(connection, family, model, FAMILY_IMAGE_LIMITS.get(family))
-        if images is None:
-            return None
-        store.record_image_limit(identity, model, family=family, images=images, source="measured")
-        capacity, source = image_limit({"model": model}, family, connection=store.get(identity), store=store)
-    except (OSError, ValueError):
-        return None
-    return {"image_capacity": capacity, "image_capacity_source": source}
+def _limit_fields(limits, check):
+    """A catalogue row's image limits: the count and bytes per request, where each comes from and whether the
+    route took at least that much."""
+    check = check or {}
+    return {
+        "image_capacity": limits["images"],
+        "image_capacity_source": limits["images_source"],
+        "image_capacity_at_least": limits["images_source"] == "measured"
+        and bool((check.get("images_limit") or {}).get("at_least")),
+        "image_bytes_limit": limits["image_bytes"],
+        "image_bytes_limit_source": limits["image_bytes_source"],
+        "image_bytes_limit_at_least": limits["image_bytes_source"] == "measured"
+        and bool((check.get("image_bytes_limit") or {}).get("at_least")),
+    }
 
 
 def _record(store, identity, model, **result):
@@ -910,110 +945,316 @@ def _record(store, identity, model, **result):
         return None
 
 
-def _probe_decision(settings, workspace):
-    import base64
-    from io import BytesIO
-    import tempfile
+# Qualification sends distinct images over turns until the next turn passes this threshold, so the client
+# compacts before its last turn.
+COMPACTION_THRESHOLD = 32
+COMPACTION_IMAGES = 4
+COMPACTION_TURNS = COMPACTION_THRESHOLD // COMPACTION_IMAGES + 1
+QUALIFICATION_TIMEOUT = 300
+# How long a caller waits for a model service's qualification: the first one of a client release, with its limit
+# probes, takes minutes.
+QUALIFICATION_WAIT = 900
+_CHECK_TEXT = 'Connection check. For r1, choose the tool wait with arguments_json "{\\"steps\\": 1}".'
+# Failures in Studio's own words, which a qualification message may show; other error text is never shown.
+_STUDIO_WORDS = (
+    CHECK_FAILED,
+    "Native compaction",
+    "Native decision",
+    "Codex kept",
+    "Single observation",
+    "Current observation",
+    "Projected request",
+)
 
-    from PIL import Image
 
-    from embodied_studio.models.service.settings import build_settings
-    from embodied_studio.policies.decisions.prompt import encoded, reply_schema
-    from embodied_studio.policies.decisions.vlm import VLMClient
+class _RuleFailed(Exception):
+    """The installed client failed one qualification rule."""
 
-    prepared = build_settings(
-        settings["model"],
-        effort=settings["effort"],
-        family=selection(settings)["model_family"],
-        connection=settings.get("connection"),
-        provider=settings.get("provider"),
-        overrides={**settings, "timeout_seconds": 45, "request_recovery": False},
+    def __init__(self, rule, detail):
+        super().__init__(detail)
+        self.rule, self.detail = rule, detail
+
+
+class _Refused(ValueError):
+    """The endpoint refused a qualification request for its images; ``rejection`` keeps the kind and limit."""
+
+    def __init__(self, message, rejection):
+        super().__init__(message)
+        self.rejection = rejection
+
+
+def installed_client_version(settings, family=None):
+    """The release of ``family``'s client that this selection runs on this host, or None when none is installed."""
+    import shutil
+
+    from embodied_studio.models.client_settings import agent_clients, client_command, command_version
+
+    family = family or selection(settings)["model_family"]
+    own = settings.get("model_family") in (None, family)
+    scoped = settings if own else {key: value for key, value in settings.items() if key != "client"}
+    if family == "claude":
+        from embodied_studio.models.providers.claude.session import sdk_version
+
+        return sdk_version(scoped)
+    if family in ACP_FAMILIES:
+        command = (client_command(scoped) or [agent_clients()[family]["command"]])[0]
+        return command_version(shutil.which(command) or command)
+    from embodied_studio.models.agents.registry import ACCOUNT_BACKEND, agent_executable
+
+    # Codex: the selection's own, else the one default_client_executable names; a listing has no model to select.
+    executable = client_executable(scoped) or agent_executable(backend=ACCOUNT_BACKEND)
+    return command_version(executable) if executable else None
+
+
+def qualify(settings, workspace, *, store, identity):
+    """Qualify the installed client release with this model and Thinking level; record and return the result.
+
+    One conversation decides and then compacts: ``COMPACTION_IMAGES`` distinct images per turn pass the
+    threshold of ``COMPACTION_THRESHOLD`` images before turn ``COMPACTION_TURNS``, so the client compacts and its
+    next request must carry room for the turn. Once per client release and model, the images and image bytes
+    one request may carry are then measured through the client where the Studio relay forwards its requests.
+    Raises ``ImageInputRejected``, ``ValueError`` in Studio's words when the route itself fails, and
+    ``UnsupportedClient`` naming the failed rule and the release to install when the client fails one.
+    """
+    from embodied_studio.models.connections import LIMIT_FIELDS
+
+    model, effort = settings["model"], settings["effort"]
+    family = selection(settings)["model_family"]
+    version = installed_client_version(settings, family)
+    if version is None:
+        raise ValueError(MISSING_CLIENT)
+    connection = store.get(identity) if identity else None
+    check = (store.checks_for(connection).get(model) or {}) if connection else {}
+    try:
+        kept = _decide_and_compact(settings, workspace)
+        measured = {(check.get(field + "_limit") or {}).get("client_version") for field in LIMIT_FIELDS}
+        if connection is not None and measured != {version}:
+            _measure_limits(settings, workspace, store, identity, connection, family, version)
+    except _RuleFailed as failure:
+        raise UnsupportedClient(_unsupported(family, version, model, failure, check.get("passed") or {})) from None
+    return _record(store, identity, model, family=family, effort=effort, client_version=version, kept=kept) or {}
+
+
+def _unsupported(family, version, model, failure, passed):
+    """Why a client release fails qualification, and the install command for the last release that passed here."""
+    from embodied_studio.models.client_settings import install_command
+
+    text = f"{client_name(family)} {version} did not pass qualification with {model}: {failure.rule} ({failure.detail})"
+    earlier = sorted(((at, release) for release, at in passed.items() if release != version), reverse=True)
+    if earlier:
+        return f"{text}. Install the last release that passed on this connection: " + install_command(
+            family, earlier[0][1]
+        )
+    return f"{text}. No release has passed on this connection yet; install another one: " + install_command(
+        family, "<version>"
     )
-    prepared.pop("verify", None)
-    # The service owns this workspace. The probe does not create a task or episode.
-    workspace = Path(workspace)
-    workspace.mkdir(parents=True, exist_ok=True)
-    capture = BytesIO()
-    Image.new("RGB", (64, 64), (56, 119, 173)).save(capture, format="PNG")
-    image = "data:image/png;base64," + base64.b64encode(capture.getvalue()).decode("ascii")
-    schema = reply_schema({"r1": [{"name": "wait"}]})
-    messages = [
-        {
-            "role": "system",
-            # Some routes bind no reply schema at the API, so the prompt states it, as an evaluation's prompt does.
-            "content": "You check a robot policy connection. Reply with one JSON object that matches this JSON schema, "
-            "giving the tool's arguments as a JSON-encoded string in arguments_json:\n" + encoded(schema),
-        },
-        {
-            "role": "user",
-            "content": [
-                {
-                    "type": "text",
-                    "text": 'Connection check. For r1, choose the tool wait with arguments_json "{\\"steps\\": 1}".',
-                },
-                {"type": "image_url", "image_url": {"url": image}},
-            ],
-        },
-    ]
-    with tempfile.TemporaryDirectory(prefix="connection-check-", dir=workspace) as folder:
-        client = None
-        try:
-            client = VLMClient(prepared, Path(folder) / "decision")
-            result = client.complete_one_attempt(messages, schema)
-        except Exception as error:
-            # Native failures may carry response content. Keep credential values
-            # and upstream diagnostic bodies out of the UI and CLI.
-            status = getattr(error, "http_status", None)
-            if status is None and client is not None:
-                # Native clients keep the terminal HTTP status in their host-side diagnostic.
-                diagnostic = getattr(getattr(client, "session", None), "last_diagnostic", None) or {}
-                for key in ("turn_error", "request_error"):
-                    terminal = diagnostic.get(key)
-                    if isinstance(terminal, dict) and type(terminal.get("http_status")) is int:
-                        status = terminal["http_status"]
-                        break
-            message = str(error).lower()
-            if isinstance(error, (UnsupportedClient, EndpointRejection)):
-                detail = str(error)
-            # A reported HTTP status decides; status digits in the message count only without one.
-            elif status == 401 or (status is None and "401" in message) or "invalid api key" in message:
-                detail = CREDENTIAL_REJECTED
-            elif status == 403 or (status is None and "403" in message) or "accessdenied" in message:
-                detail = "The selected account cannot invoke this model"
-            elif status == 404 or (status is None and "404" in message) or "model not found" in message:
-                detail = "The selected model was not found at this endpoint"
-            elif "image" in message and any(
-                term in message
-                for term in (
-                    "unsupported",
-                    "not support",
-                    "only supported",
-                    "not accept",
-                    "cannot accept",
-                    "invalid content type",
-                )
-            ):
-                raise ImageInputRejected("The selected model does not accept image input") from None
-            elif "effort" in message and ("unsupported" in message or "not support" in message):
-                detail = "The selected model does not support this Thinking level"
-            elif isinstance(error, FileNotFoundError) or "executable" in message or "not installed" in message:
-                detail = MISSING_CLIENT
-            elif "catalog" in message and ("model" in message or "reasoning" in message):
-                detail = "The installed native client's model catalog rejected this model or Thinking level"
-            elif status == 429 or (status is None and "429" in message):
-                detail = "The selected account is rate limited"
-            else:
-                detail = f"The selected model did not complete a vision and action check ({type(error).__name__})"
-            raise ValueError(detail) from None
-        finally:
-            if client is not None:
-                client.close()
+
+
+def _decide_and_compact(settings, workspace):
+    """The decision and forced compaction of a qualification; returns the images the client kept through it."""
+    from embodied_studio.models.session.image_limits import probe_image
+
+    with _Conversation(settings, workspace, COMPACTION_THRESHOLD) as conversation:
+        for turn in range(COMPACTION_TURNS):
+            rule = "decision" if turn < COMPACTION_TURNS - 1 else "compaction"
+            first = turn * COMPACTION_IMAGES
+            result = conversation.turn([probe_image(first + i) for i in range(COMPACTION_IMAGES)], rule)
+            if not _waits(result):
+                raise ValueError("The selected model did not return a supported robot action")
+    compactions = result["inference"]["receipt"]["compactions"]
+    if not compactions:
+        raise _RuleFailed("compaction", f"the client did not compact before turn {COMPACTION_TURNS}")
+    # What the client kept through the compaction Studio started; a client's own compactions show no count.
+    kept = next((c["after_images"] for c in reversed(compactions) if type(c.get("after_images")) is int), None)
+    if kept is None:
+        raise _RuleFailed("compaction", "Studio could not see the images the client kept through compaction")
+    if kept + COMPACTION_IMAGES > COMPACTION_THRESHOLD:
+        raise _RuleFailed("compaction", f"the client kept {kept} of {COMPACTION_THRESHOLD} images through compaction")
+    return kept
+
+
+def _waits(result):
     import json
 
     try:
         reply = json.loads(result["reply"])["r1"]
-        valid = reply["tool"] == "wait" and json.loads(reply["arguments_json"]) == {"steps": 1}
+        return reply["tool"] == "wait" and json.loads(reply["arguments_json"]) == {"steps": 1}
     except (KeyError, TypeError, ValueError):
-        valid = False
-    if not valid:
-        raise ValueError("The selected model did not return a supported robot action")
+        return False
+
+
+def _measure_limits(settings, workspace, store, identity, connection, family, version):
+    """Measure through the client the images and image bytes one request may carry, and record both.
+
+    Each probe is a new conversation of one turn; a probe's refusal belongs to the measurement, so the
+    recorded limits are cleared before each one and Studio's own checks do not hold the probes back.
+    """
+    from embodied_studio.models.session.image_limits import (
+        PROBE_IMAGE_BYTES,
+        PROBE_IMAGES,
+        TOO_MANY,
+        data_uri_bytes,
+        measure_limit,
+        probe_frame,
+        probe_image,
+    )
+
+    model = settings["model"]
+
+    def send(images, rule):
+        store.forget_limits(identity, model)
+        try:
+            with _Conversation(settings, workspace, len(images)) as conversation:
+                conversation.turn(images, rule)
+        except _Refused as refusal:
+            return refusal.rejection if refusal.rejection["kind"] in TOO_MANY else None
+        return True
+
+    own = connection.get("native_image_limit")
+    ceiling = min(PROBE_IMAGES, own) if own else PROBE_IMAGES
+    count = measure_limit(lambda n: send([probe_image(i) for i in range(n)], "image count"), ceiling)
+    if count is None:
+        raise _RuleFailed("image count", "the endpoint refused every request size the client sent")
+    largest = max(1, min(count[0], PROBE_IMAGE_BYTES // data_uri_bytes(probe_frame(0))))
+    frames = [probe_frame(seed) for seed in range(largest)]
+    size = measure_limit(lambda k: send(frames[:k], "image bytes"), largest, named=False)
+    if size is None:
+        raise _RuleFailed("image bytes", "the endpoint refused every request size the client sent")
+    store.forget_limits(identity, model)
+    measured = {"family": family, "source": "measured", "client_version": version}
+    store.record_limits(identity, model, **measured, at_least=count[1], images=count[0])
+    total = sum(data_uri_bytes(frame) for frame in frames[: size[0]])
+    store.record_limits(identity, model, **measured, at_least=size[1], image_bytes=total)
+
+
+class _Conversation:
+    """One qualification conversation through the selection's own client, in a scratch folder of the workspace."""
+
+    def __init__(self, settings, workspace, threshold):
+        from embodied_studio.models.service.settings import build_settings
+        from embodied_studio.policies.decisions.prompt import encoded, reply_schema
+
+        self.prepared = build_settings(
+            settings["model"],
+            effort=settings["effort"],
+            family=selection(settings)["model_family"],
+            connection=settings.get("connection"),
+            provider=settings.get("provider"),
+            overrides={
+                **settings,
+                "compaction": {"image_threshold": threshold},
+                "timeout_seconds": QUALIFICATION_TIMEOUT,
+                "request_recovery": False,
+            },
+        )
+        self.prepared.pop("verify", None)
+        self.workspace = Path(workspace)
+        self.schema = reply_schema({"r1": [{"name": "wait"}]})
+        # Some routes bind no reply schema at the API, so the prompt states it, as an evaluation's prompt does.
+        self.messages = [
+            {
+                "role": "system",
+                "content": "You check a robot policy connection. Reply with one JSON object that matches this JSON "
+                "schema, giving the tool's arguments as a JSON-encoded string in arguments_json:\n"
+                + encoded(self.schema),
+            }
+        ]
+        self.client = self.folder = None
+
+    def __enter__(self):
+        import tempfile
+
+        from embodied_studio.policies.decisions.vlm import VLMClient
+
+        # The service owns this workspace. The check does not create a task or episode.
+        self.workspace.mkdir(parents=True, exist_ok=True)
+        self.folder = tempfile.TemporaryDirectory(prefix="connection-check-", dir=self.workspace)
+        try:
+            self.client = VLMClient(self.prepared, Path(self.folder.name) / "decision")
+        except BaseException:
+            self.folder.cleanup()
+            raise
+        return self
+
+    def __exit__(self, *unused):
+        try:
+            self.client.close()
+        finally:
+            self.folder.cleanup()
+
+    def turn(self, images, rule):
+        """One user turn of the check text and ``images``; a failure raises in Studio's words."""
+        content = [{"type": "text", "text": _CHECK_TEXT}]
+        content += [{"type": "image_url", "image_url": {"url": url}} for url in images]
+        self.messages.append({"role": "user", "content": content})
+        try:
+            result = self.client.complete_one_attempt(self.messages, self.schema)
+        except Exception as error:
+            raise _failure(error, self.client, rule) from None
+        self.messages.append({"role": "assistant", "content": result["reply"]})
+        return result
+
+
+def _failure(error, client, rule):
+    """A qualification turn's failure: the route's own (``ValueError`` in Studio's words, ``ImageInputRejected``,
+    ``_Refused``), or the client failing ``rule``. Native failures may carry response content, so credential
+    values and upstream diagnostic bodies never reach the UI or CLI."""
+    from embodied_studio.models.session.failure import TransientInferenceError
+    from embodied_studio.models.session.image_limits import explain
+
+    status = getattr(error, "http_status", None)
+    if status is None:
+        # Native clients keep the terminal HTTP status in their host-side diagnostic.
+        diagnostic = getattr(getattr(client, "session", None), "last_diagnostic", None) or {}
+        for key in ("turn_error", "request_error"):
+            terminal = diagnostic.get(key)
+            if isinstance(terminal, dict) and type(terminal.get("http_status")) is int:
+                status = terminal["http_status"]
+                break
+    cause = error
+    while cause is not None and not isinstance(cause, EndpointRejection):
+        cause = cause.__cause__ or cause.__context__
+    if cause is not None and cause.rejection["kind"] != "parameter":
+        return _Refused(explain(cause.rejection), cause.rejection)
+    message = str(error).lower()
+    if isinstance(error, ClientCheckFailed):
+        return _RuleFailed(rule, str(error))
+    if isinstance(error, UnsupportedClient):
+        return error
+    # A reported HTTP status decides; status digits in the message count only without one.
+    if status == 401 or (status is None and "401" in message) or "invalid api key" in message:
+        return ValueError(CREDENTIAL_REJECTED)
+    if status == 403 or (status is None and "403" in message) or "accessdenied" in message:
+        return ValueError("The selected account cannot invoke this model")
+    if status == 404 or (status is None and "404" in message) or "model not found" in message:
+        return ValueError("The selected model was not found at this endpoint")
+    if "image" in message and any(
+        term in message
+        for term in (
+            "unsupported",
+            "not support",
+            "only supported",
+            "not accept",
+            "cannot accept",
+            "invalid content type",
+        )
+    ):
+        return ImageInputRejected("The selected model does not accept image input")
+    if "effort" in message and ("unsupported" in message or "not support" in message):
+        return ValueError("The selected model does not support this Thinking level")
+    if isinstance(error, FileNotFoundError) or "executable" in message or "not installed" in message:
+        return ValueError(MISSING_CLIENT)
+    if "catalog" in message and ("model" in message or "reasoning" in message):
+        return ValueError("The installed native client's model catalog rejected this model or Thinking level")
+    if status == 429 or (status is None and "429" in message):
+        return ValueError("The selected account is rate limited")
+    if isinstance(error, TransientInferenceError) or (type(status) is int and status >= 500):
+        return ValueError("The endpoint failed the check's request; verify the model again later")
+    if isinstance(error, TimeoutError):
+        return ValueError(f"The check's request did not finish within {QUALIFICATION_TIMEOUT} seconds")
+    if cause is not None:
+        return _RuleFailed(rule, explain(cause.rejection))
+    words = str(error)
+    if not words.startswith(_STUDIO_WORDS):
+        words = f"the turn ended with {type(error).__name__}"
+    return _RuleFailed(rule, words)

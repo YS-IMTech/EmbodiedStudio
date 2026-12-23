@@ -148,13 +148,20 @@ class CodexAuthoringSession(AuthoringSession):
                 if not self._stopping and (now >= effective_deadline or (cancel and cancel.is_set())):
                     stop_reason = "cancelled" if cancel and cancel.is_set() else "turn_timeout"
                     self._stopping = True
-                    await self.server.request(
-                        "turn/interrupt",
-                        {
-                            "threadId": self.thread_id,
-                            "turnId": self.turn_id,
-                        },
-                    )
+                    try:
+                        await self.server.request(
+                            "turn/interrupt",
+                            {
+                                "threadId": self.thread_id,
+                                "turnId": self.turn_id,
+                            },
+                        )
+                    except AgentProtocolError as error:
+                        # A turn that ends on its own as the limit passes has nothing left to interrupt: Codex
+                        # answers with an error, whatever its release's code and wording, and the turn/completed
+                        # event follows within the confirmation window. No answer at all still ends the turn here.
+                        if not hasattr(error, "protocol_error"):
+                            raise
                     await self.server.stop_tools()
                     deadline = loop.time() + CONFIRM_SECONDS
                 elif self._stopping and now >= deadline:

@@ -2,8 +2,9 @@ import { choice } from "../../core/dom.js";
 import { ui } from "../../core/i18n.js";
 import { workspaceState } from "../../core/state.js";
 
-// A verification sends one real model request through the model host; allow it to finish.
-export const VERIFY_READ = {readTimeout: 150000};
+// A verification qualifies the installed client on the model host; the first one of a client release takes minutes.
+// The read outlasts the model service's own wait for it (QUALIFICATION_WAIT, 900 s).
+export const VERIFY_READ = {readTimeout: 960000};
 
 export function compactionSettings(images, model) {
   const options = model?.compaction_options;
@@ -98,14 +99,24 @@ export function preferredModel(rows, preferred) {
   return selectable.some(row => row.model === preferred) ? preferred : selectable[0]?.model || "";
 }
 
-// Where a route's image limit comes from, when it is not the model family's.
+// Where a route's image limits come from.
 const CAPACITY_SOURCES = {
   connection: "set on the connection",
+  chatgpt: "ChatGPT's limit",
   measured: "measured on this connection",
-  refused: "named by the endpoint",
+  refused: "shown by a refusal",
 };
 
-export function selectionSummary(model, effort, images) {
+// A limit in words: its value and, when known, where it comes from and whether the route took at least that much.
+// The texts: the value alone, with its source, and with its source when the route took at least that much.
+function limitText(source, atLeast, [plain, sourced, sourcedAtLeast], values) {
+  const named = CAPACITY_SOURCES[source];
+  if (!named) return ui(plain, values);
+  return ui(atLeast ? sourcedAtLeast : sourced, {...values, source: ui(named)});
+}
+
+// The status line of a selection; checkButton names the panel's button that qualifies it.
+export function selectionSummary(model, effort, images, checkButton = "Verify model") {
   if (!model) return ui("Select an available model.");
   const options = model.compaction_options;
   const cap = model.image_capacity;
@@ -116,14 +127,24 @@ export function selectionSummary(model, effort, images) {
     if (model.validation_detail) parts.push(model.validation_detail);
     return parts.join(" · ");
   }
-  const source = CAPACITY_SOURCES[model.image_capacity_source];
   parts.push(Number.isInteger(cap)
-    ? source ? ui("Image capacity {cap} ({source})", {cap, source: ui(source)}) : ui("Image capacity {cap}", {cap})
+    ? limitText(model.image_capacity_source, model.image_capacity_at_least, [
+      "Image capacity {cap}", "Image capacity {cap} ({source})", "Image capacity {cap} ({source}), at least",
+    ], {cap})
     : ui("No known image limit"));
+  if (Number.isInteger(model.image_bytes_limit)) {
+    const size = (model.image_bytes_limit / 1048576).toFixed(1);
+    parts.push(limitText(model.image_bytes_limit_source, model.image_bytes_limit_at_least, [
+      "Image bytes {size} MiB", "Image bytes {size} MiB ({source})", "Image bytes {size} MiB ({source}), at least",
+    ], {size}));
+  }
+  if (status === "verified" && model.qualified_client) {
+    parts.push(ui("Qualified with {client}", {client: `${model.qualified_client.name} ${model.qualified_client.version}`}));
+  }
   if (options?.images === false) parts.push(ui("Image threshold unavailable"));
   else if (Number.isInteger(max)) parts.push(ui("Larger thresholds compact at {max} images; blank or null for native compaction", {max}));
   if (status === "unverified") {
-    parts.push(ui("Verify model checks it with one request; the first run checks it otherwise"));
+    parts.push(ui("{button} qualifies the installed client with it; the first run does otherwise", {button: ui(checkButton)}));
   }
   if (model.validation_detail) parts.push(model.validation_detail);
   if (!effort && !model.default_effort) {

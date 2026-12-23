@@ -102,7 +102,7 @@ class CodexAccounts:
         value = self.store.get(identity)
         workspace = self.store.directory() / identity / "control"
         workspace.mkdir(parents=True, mode=0o700, exist_ok=True)
-        command, environment = app_server_settings(
+        command, environment, upstream = app_server_settings(
             self.executable,
             workspace,
             connection=identity,
@@ -111,7 +111,7 @@ class CodexAccounts:
             model=_CONTROL_MODEL,
             effort=_CONTROL_EFFORT,
         )
-        return await AppServer(command, workspace, environment=environment).__aenter__()
+        return await AppServer(command, workspace, environment=environment, upstream=upstream).__aenter__()
 
     async def stop(self, identity):
         entry = self.active.pop(identity, None)

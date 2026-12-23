@@ -261,7 +261,7 @@ function showApiConnectionCreate(role) {
     client: field(ui('Client that uses this endpoint'), client),
     endpoint: field(ui('Endpoint'), endpoint),
     credential: field(ui('Credential environment variable'), credential),
-    limit: field(ui('Image limit per request (optional; only when lower than the model family limit)'), limit),
+    limit: field(ui('Image limit per request (optional; only when lower than the measured limit)'), limit),
     profile: field(ui('AWS profile'), profile), region: field(ui('AWS region'), region),
     secret: field(ui('API key for the local credential store (optional)'), secret),
   };
