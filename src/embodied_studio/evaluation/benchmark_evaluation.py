@@ -46,6 +46,13 @@ def benchmark_configs(config, *, tasks="all", root=None):
         )
 
 
+def _batch_counts(items: list[dict]) -> dict[str, int]:
+    return {
+        "completed": sum(item["status"] == "completed" for item in items),
+        "failed": sum(item["status"] == "failed" for item in items),
+    }
+
+
 def evaluate_benchmarks(config: EvaluationConfig, *, tasks="all", root=None, dry_run=False):
     """Run each selection once; preserve failures and continue unrelated tasks.
 
@@ -56,10 +63,11 @@ def evaluate_benchmarks(config: EvaluationConfig, *, tasks="all", root=None, dry
     batch_id = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ") + "-" + uuid.uuid4().hex[:12]
     output = Path(config.results_root or "results").expanduser().absolute()
     batch_directory = output / "batches" / batch_id
+    items: list[dict] = []
     report = {
         "batch_id": batch_id,
         "status": "planned" if dry_run else "running",
-        "tasks": [],
+        "tasks": items,
         "results_root": str(output),
         "task_count": len(entries),
     }
@@ -68,6 +76,7 @@ def evaluate_benchmarks(config: EvaluationConfig, *, tasks="all", root=None, dry
     for entry in entries:
         run_id = batch_id + "-" + entry["id"]
         item = {"id": entry["id"], "run_id": run_id, "status": "pending", "score": None}
+        items.append(item)
         lock = None
         try:
             _, selected = next(benchmark_configs(config, tasks=entry["id"], root=root))
@@ -125,22 +134,20 @@ def evaluate_benchmarks(config: EvaluationConfig, *, tasks="all", root=None, dry
             item.update(status="interrupted", error="Interrupted by user")
             if not dry_run:
                 write_json(batch_directory / (entry["id"] + ".json"), item, durable=True, private=True)
+                report.update(status="interrupted", **_batch_counts(items))
+                write_json(batch_directory / "batch.json", report, durable=True, private=True)
             raise
         except Exception as error:
             item.update(status="failed", error=str(error), error_type=type(error).__name__)
         finally:
             if lock is not None:
                 lock.close()
-        report["tasks"].append(item)
         if not dry_run:
             write_json(batch_directory / (entry["id"] + ".json"), item, durable=True, private=True)
             write_json(batch_directory / "batch.json", report, durable=True, private=True)
-    failed = sum(item["status"] == "failed" for item in report["tasks"])
-    report.update(
-        status="failed" if failed else ("planned" if dry_run else "completed"),
-        completed=sum(item["status"] == "completed" for item in report["tasks"]),
-        failed=failed,
-    )
+    counts = _batch_counts(items)
+    status = "planned" if dry_run else "completed"
+    report.update(status="failed" if counts["failed"] else status, **counts)
     if not dry_run:
         write_json(batch_directory / "batch.json", report, durable=True, private=True)
         report["report_file"] = str(batch_directory / "batch.json")
